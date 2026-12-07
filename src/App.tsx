@@ -349,7 +349,7 @@ function App() {
       const reverseArchDuration = reverseArches ? Math.max(archTime * 2, movingArchTransitionMs * (archEntry - archExit) / (section.span * (archCurlEnd - 0.093))) : 0
       const extraArchTime = reverseArchDuration - archTime
       const advance = (now: number) => {
-        const elapsedTime = now - motionStart
+        const elapsedTime = Math.max(0, now - motionStart)
         let sourceTime = elapsedTime
         if (reverseArches && elapsedTime > archStartTime) {
           const travel = Math.min(1, (elapsedTime - archStartTime) / reverseArchDuration)
