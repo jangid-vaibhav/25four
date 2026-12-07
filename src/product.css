@@ -40,7 +40,7 @@
 .chapter-label { display: none; }
 .chapter-label > span:first-child { color: var(--muted); }
 .chapter-copy { animation: copy-reveal .65s ease both; }
-.experience-sticky[data-returning='true'] .chapter-copy { animation: copy-handoff 360ms ease 140ms both; }
+.chapter-copy--returning { animation: copy-handoff 360ms ease 140ms both; }
 .chapter-copy h2 { position: absolute; bottom: calc(100% + 24px); left: 0; width: 100%; font-family: var(--serif); font-weight: 300; font-size: 36px; line-height: 1.28; }
 .chapter-copy p { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 600px; margin: 0 auto; }
 .chapter-nav { display: flex; justify-content: center; margin: 8px 0 0; }
@@ -230,7 +230,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .edition-map-outline > path { animation: none; }
-  .experience-sticky[data-returning='true'] .chapter-copy { animation: none; }
+  .chapter-copy--returning { animation: none; }
   .experience-sticky[data-editions='true'] .edition-map-stage { transition-delay: 0s; }
   .edition-map-focus, .edition-map-artwork { transition: none; }
 }

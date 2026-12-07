@@ -152,7 +152,7 @@ function App() {
   const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [modelReady, setModelReady] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [activeChapter, setActiveChapter] = useState(0)
+  const [{ activeChapter, copyReturning }, setChapter] = useState({ activeChapter: 0, copyReturning: false })
   const [returningToMaking, setReturningToMaking] = useState(false)
   const [selectedEdition, setSelectedEdition] = useState(kamanEditions[0])
   useLayoutEffect(() => {
@@ -257,7 +257,7 @@ function App() {
         lightTimer = 0
         setLampEnabled(true)
         changeTogglePhase('ready')
-        setActiveChapter(1)
+        setChapter((current) => current.activeChapter === 1 ? current : { activeChapter: 1, copyReturning: false })
       }
       if (reducedMotion) activate()
       else lightTimer = window.setTimeout(activate, toggleGrowMs + toggleOnDelayMs)
@@ -268,7 +268,10 @@ function App() {
         exitingControls = false
         if (togglePhaseRef.current !== 'hidden') hideControls()
       } else if (modelReady && !exitingControls && (togglePhaseRef.current === 'hidden' || togglePhaseRef.current === 'turning-off' || togglePhaseRef.current === 'shrinking' || togglePhaseRef.current === 'growing' && !lightTimer)) revealControls()
-      setActiveChapter((current) => reducedMotion ? Number(next >= 0.9) : architectureDetailOpacity(next) > 0.001 ? 0 : current)
+      setChapter((current) => {
+        const activeChapter = reducedMotion ? Number(next >= 0.9) : architectureDetailOpacity(next) > 0.001 ? 0 : current.activeChapter
+        return activeChapter === current.activeChapter ? current : { activeChapter, copyReturning: activeChapter === 0 && direction < 0 }
+      })
     }
     const animateTo = (destination: number) => {
       const section = bounds()
@@ -288,7 +291,7 @@ function App() {
       direction = Math.sign(target - start)
       const returning = direction < 0 && targetProgress < 0.9
       setReturningToMaking(returning)
-      if (returning) setActiveChapter(0)
+      if (returning) setChapter((current) => current.activeChapter === 0 ? current : { activeChapter: 0, copyReturning: true })
       if (targetProgress >= 0.9) {
         exitingControls = false
         if (togglePhaseRef.current === 'turning-off' || togglePhaseRef.current === 'shrinking') {
@@ -528,7 +531,7 @@ function App() {
               <div className="lamp-controls" data-phase={togglePhase} inert={togglePhase !== 'ready'} style={{ '--toggle-grow': `${toggleGrowMs}ms`, '--toggle-shrink': `${toggleShrinkMs}ms`, '--toggle-switch': `${toggleSwitchMs}ms` } as CSSProperties}><button className="lamp-switch" type="button" role="switch" aria-label="Lamp light" aria-checked={lightOn} title={lightOn ? 'Turn lamp off' : 'Turn lamp on'} disabled={!modelReady} onClick={() => { if (togglePhase === 'ready') setLampEnabled((enabled) => !enabled) }} onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === 'transform' && togglePhase === 'shrinking') toggleExit.current() }}><span className="lamp-switch-track" aria-hidden="true"><span className="lamp-switch-thumb" /></span></button></div>
               <div className={`narrative ${showLampControls ? 'narrative--with-switch' : ''}`}>
                 <div className="chapter-label"><span>0{activeChapter + 1}</span><span>{chapters[activeChapter].label}</span></div>
-                <div className="chapter-copy" key={activeChapter}>
+                <div className={`chapter-copy${copyReturning ? ' chapter-copy--returning' : ''}`} key={activeChapter}>
                   {chapters[activeChapter].title && <h2>{chapters[activeChapter].title}</h2>}
                   <p>{activeChapter === 1 ? selectedEdition.body : chapters[activeChapter].body}</p>
                 </div>
