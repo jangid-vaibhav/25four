@@ -15,6 +15,7 @@ export type KamanEdition = {
 
 type EditionMapProps = {
   editions: KamanEdition[]
+  identityVisible: boolean
   visible: boolean
   selected: KamanEdition
   onSelect: (edition: KamanEdition) => void
@@ -37,7 +38,7 @@ const referenceLayouts: Record<string, { x: number; y: number; width: number; he
   sikar: { x: 522, y: 88, width: 691.188 },
   sanganer: { x: 541, y: 108, width: 691.188 },
 }
-export default function EditionMap({ editions, visible, selected, onSelect, artworkLayer }: EditionMapProps) {
+export default function EditionMap({ editions, identityVisible, visible, selected, onSelect, artworkLayer }: EditionMapProps) {
   const mapFocus = useRef<HTMLDivElement>(null)
   const selectedMarker = useRef<HTMLDivElement>(null)
   const previousEdition = useRef<string | null>(null)
@@ -175,10 +176,10 @@ export default function EditionMap({ editions, visible, selected, onSelect, artw
   }, [artworkLayer, editions, layoutId, reference, selected.coordinates, selected.id, visible])
 
   return (
-    <section className="edition-browser" aria-label="Kaman editions" inert={!visible}>
+    <section className="edition-browser" aria-label="Kaman editions" inert={!identityVisible}>
     <div className="edition-identity">
     <h2 className="edition-title" aria-live="polite"><span>KAMAN</span><strong>{selected.name}</strong></h2>
-    <div className="edition-selection" role="group" aria-label="Choose a Kaman edition" inert={!visible}>
+    <div className="edition-selection" role="group" aria-label="Choose a Kaman edition" inert={!identityVisible}>
       {editions.map((edition) => <button key={edition.id} className="edition-swatch" type="button" aria-label={`Select ${edition.name} edition`} aria-pressed={selected.id === edition.id} title={`${edition.name} edition`} style={{ '--edition-color': edition.color } as CSSProperties} onClick={() => onSelect(edition)} />)}
     </div>
     </div>

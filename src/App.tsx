@@ -186,6 +186,7 @@ function App() {
   const heroOpacity = Math.max(0, 1 - entrance / 0.3)
   const storyOpacity = Math.max(0, Math.min(1, (entrance - 0.93) / 0.07))
   const showLampControls = progress >= 0.9
+  const showEditionIdentity = showLampControls && !returningToMaking && togglePhase === 'ready'
   const showEditionMap = showLampControls && !returningToMaking && togglePhase === 'ready' && mapAvailable
   const lightOn = progress >= 0.9 && lampEnabled
   const complete = progress >= 0.9 || (reducedMotion && entrance >= 1)
@@ -511,7 +512,7 @@ function App() {
       <a className="skip-link" href="#details">Skip to specifications</a>
       <main>
         <section className="experience" id="home" ref={story} data-guided={modelReady} aria-label={`Kaman, the ${selectedEdition.name} edition`}>
-          <div className="experience-sticky" data-chapter={activeChapter + 1} data-returning={returningToMaking} data-presentation={entrance.toFixed(4)} data-view={entrance >= 0.99 ? 'story' : 'opening'} data-complete={complete} data-centered={centered} data-lit={lightOn} data-editions={showLampControls} data-map-visible={showEditionMap} style={{ '--entrance': entrance } as CSSProperties}>
+          <div className="experience-sticky" data-chapter={activeChapter + 1} data-returning={returningToMaking} data-presentation={entrance.toFixed(4)} data-view={entrance >= 0.99 ? 'story' : 'opening'} data-complete={complete} data-centered={centered} data-lit={lightOn} data-editions={showLampControls} data-identity-visible={showEditionIdentity} data-map-visible={showEditionMap} style={{ '--entrance': entrance } as CSSProperties}>
             <header className="site-header"><Wordmark onHome={restartPresentation} /><a className="header-link" href="#details">Shop now <ArrowUpRight size={18} /></a></header>
             <section className="landing" aria-labelledby="product-title" inert={entrance > 0.6} style={{ visibility: entrance < 1 ? 'visible' : 'hidden' }}>
               <HeroArtwork ready={modelReady} color={selectedEdition.color} />
@@ -524,8 +525,8 @@ function App() {
               </div>
             </section>
             <div className="edition-map-backdrop" ref={setMapArtworkLayer} aria-hidden={!showEditionMap} inert={!showEditionMap} />
-            <div className="edition-map-stage" aria-hidden={!showEditionMap} inert={!showEditionMap}>
-              <EditionMap editions={kamanEditions} visible={showEditionMap} selected={selectedEdition} onSelect={setSelectedEdition} artworkLayer={mapArtworkLayer} />
+            <div className="edition-map-stage" aria-hidden={!showEditionIdentity} inert={!showEditionIdentity}>
+              <EditionMap editions={kamanEditions} identityVisible={showEditionIdentity} visible={showEditionMap} selected={selectedEdition} onSelect={setSelectedEdition} artworkLayer={mapArtworkLayer} />
             </div>
             <section className="story-presentation" id="making" aria-label="The story of Kaman" inert={entrance < 0.6} style={{ opacity: storyOpacity, visibility: storyOpacity > 0 ? 'visible' : 'hidden' }}>
               <div className="lamp-controls" data-phase={togglePhase} inert={togglePhase !== 'ready'} style={{ '--toggle-grow': `${toggleGrowMs}ms`, '--toggle-shrink': `${toggleShrinkMs}ms`, '--toggle-switch': `${toggleSwitchMs}ms` } as CSSProperties}><button className="lamp-switch" type="button" role="switch" aria-label="Lamp light" aria-checked={lightOn} title={lightOn ? 'Turn lamp off' : 'Turn lamp on'} disabled={!modelReady} onClick={() => { if (togglePhase === 'ready') setLampEnabled((enabled) => !enabled) }} onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === 'transform' && togglePhase === 'shrinking') toggleExit.current() }}><span className="lamp-switch-track" aria-hidden="true"><span className="lamp-switch-thumb" /></span></button></div>
