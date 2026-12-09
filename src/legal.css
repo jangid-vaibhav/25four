@@ -2,16 +2,22 @@
 @import '@fontsource-variable/platypi';
 
 :root {
-  --ink: #02144c;
-  --muted: color-mix(in srgb, #02144c 60%, #626a81);
-  --line: color-mix(in srgb, #02144c 16%, #fff);
-  --wash: color-mix(in srgb, #02144c 4%, #fff);
+  /* Brand: terracotta from the logo. Used sparingly, for accents only. */
+  --brand: #cd6349;
+  /* Darker terracotta for text links: 5.3:1 on white, so it stays readable. */
+  --brand-text: #ad4f39;
+  /* Text stays neutral, following Apple and Nothing. */
+  --heading: #1d1d1f;
+  --text: #424245;
+  --muted: #6e6e73;
+  --line: #e3e3e6;
+  --wash: #f5f5f7;
   --display: 'Space Grotesk Variable', sans-serif;
   --serif: 'Platypi Variable', serif;
   font-family: 'Space Grotesk Variable', sans-serif;
   font-size: 16px;
   line-height: 1.65;
-  color: var(--ink);
+  color: var(--text);
   background: #fff;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -22,33 +28,38 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-::selection { background: var(--ink); color: #fff; }
+a:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+::selection { background: var(--brand); color: #fff; }
 
 .legal-header, .legal-main, .legal-footer { width: min(100% - 48px, 760px); margin-inline: auto; }
 .legal-header { display: flex; align-items: center; justify-content: space-between; padding: 40px 0 0; }
 .legal-header { flex-wrap: wrap; gap: 16px 32px; }
 .legal-header nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; }
-.legal-header nav a { text-decoration: none; color: var(--muted); }
-.legal-header nav a[aria-current='page'] { color: var(--ink); text-decoration: underline; }
+.legal-header nav a { text-decoration: none; color: var(--muted); transition: color .15s; }
+.legal-header nav a:hover { color: var(--heading); }
+.legal-header nav a[aria-current='page'] { color: var(--heading); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
-.wordmark { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.wordmark { color: var(--heading); display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .wordmark img { width: 56px; height: auto; display: block; }
 .wordmark span { font-size: 22px; font-weight: 300; line-height: 1; }
 .wordmark b { font-weight: 700; }
 
 .legal-main { padding: 72px 0 48px; }
+.legal-main h1, .legal-main h2, .legal-main h3, .legal-main strong, .legal-main td:first-child { color: var(--heading); }
 .legal-main h1 { font-family: var(--display); font-weight: 500; font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 12px; }
 .legal-main .updated { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
-.legal-main .lead { font-family: var(--serif); font-weight: 300; font-size: 22px; line-height: 1.5; margin: 0 0 48px; }
+.legal-main .lead { color: var(--heading); font-family: var(--serif); font-weight: 300; font-size: 22px; line-height: 1.5; margin: 0 0 48px; }
 .legal-main h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.3; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
 .legal-main h3 { font-size: 16px; font-weight: 600; margin: 28px 0 8px; }
 .legal-main p, .legal-main ul, .legal-main ol { margin: 0 0 16px; }
 .legal-main ul, .legal-main ol { padding-left: 22px; }
 .legal-main li { margin-bottom: 8px; }
-.legal-main li::marker { color: var(--muted); }
+.legal-main li::marker { color: var(--brand); }
+.legal-main ol li::marker { color: var(--brand-text); font-weight: 600; }
+.legal-main a { color: var(--brand-text); }
+.legal-main a:hover { text-decoration-thickness: 2px; }
 
-.legal-main .summary { background: var(--wash); border: 1px solid var(--line); padding: 24px 28px; margin: 0 0 16px; }
+.legal-main .summary { background: var(--wash); border-left: 3px solid var(--brand); padding: 24px 28px; margin: 0 0 16px; }
 .legal-main .summary ul { margin: 0; }
 .legal-main .summary li:last-child { margin-bottom: 0; }
 
@@ -62,7 +73,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .legal-main .facts div { background: #fff; padding: 18px 20px; }
 .legal-main .facts strong { display: block; font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -0.01em; line-height: 1.25; margin-bottom: 6px; }
 .legal-main .facts span { display: block; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.legal-main .contact { font-style: normal; border-left: 2px solid var(--ink); padding: 4px 0 4px 20px; margin: 0 0 16px; }
+.legal-main .contact { font-style: normal; border-left: 3px solid var(--brand); padding: 4px 0 4px 20px; margin: 0 0 16px; }
 
 /* Details still to fill in. The build refuses to publish a page that has any. */
 .todo { background: #ffe9a8; color: #5a3d00; padding: 0 4px; border-radius: 2px; font-weight: 600; }
