@@ -6,8 +6,8 @@ import { HttpError, type Env } from './http'
 const BUSINESS_ADDRESS = '54, Vikas Nagar-B, Heerapura, Ajmer Road, Jaipur, Rajasthan 302021, India'
 // The site's fonts, served from 25four.com. Apple Mail, iPhone Mail and some
 // others load them; Gmail and Outlook ignore web fonts and use the fallbacks.
-const SANS = "Mulish,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-const SERIF = "Platypi,Georgia,'Times New Roman',serif"
+const SANS = "Mulish,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+const SERIF = "Platypi,ui-serif,'New York',Georgia,'Times New Roman',serif"
 
 const LOGOTYPE = "'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif"
 
