@@ -4,6 +4,7 @@
 import { randomCode, safeEqual } from './crypto'
 import { HttpError, assertSameSitePost, clientIp, json, now, readJson, type Env } from './http'
 import { sendEmail, signInCodeEmail, welcomeIfNew } from './mail'
+import { applySignInChoice } from './marketing'
 import { createSession, keys, normaliseEmail, rateLimit, upsertUserByEmail } from './store'
 
 const CODE_SECONDS = 10 * 60
@@ -49,7 +50,7 @@ export async function startEmailSignIn(env: Env, request: Request): Promise<Resp
 
 export async function verifyEmailSignIn(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
   assertSameSitePost(env, request)
-  const body = await readJson<{ email?: unknown; code?: unknown }>(request)
+  const body = await readJson<{ email?: unknown; code?: unknown; news?: unknown }>(request)
   const email = normaliseEmail(body.email)
   const code = typeof body.code === 'string' ? body.code.replace(/\s/g, '') : ''
   if (!/^\d{6}$/.test(code)) throw new HttpError(400, 'invalid_code')
@@ -74,6 +75,7 @@ export async function verifyEmailSignIn(env: Env, request: Request, ctx: Executi
 
   await env.DB.prepare('DELETE FROM login_codes WHERE email_idx = ?').bind(emailIdx).run()
   const user = await upsertUserByEmail(env, email)
+  await applySignInChoice(env, ctx, user, typeof body.news === 'boolean' ? body.news : undefined)
   welcomeIfNew(env, ctx, user)
   const sessionCookie = await createSession(env, user.id)
   return json({ user: { email: user.email, name: user.name, marketing: user.marketing } }, { headers: { 'Set-Cookie': sessionCookie } })

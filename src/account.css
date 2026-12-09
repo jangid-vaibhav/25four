@@ -67,3 +67,5 @@
 .account-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--heading); cursor: pointer; }
 .account-check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand-text); cursor: pointer; }
 .account .account-check + p.account-fine { margin: 10px 0 0; }
+.account .account-check-signin { margin-top: 20px; padding: 0; border: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.account .account-check-signin input { width: 18px; height: 18px; margin-top: 1px; }

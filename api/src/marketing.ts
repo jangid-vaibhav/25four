@@ -1,4 +1,6 @@
-// Marketing emails are opt-in only. Our database holds each customer's choice
+// News emails: the sign-in screen has a box, ticked unless the customer
+// unticks it, that sets the choice for a new account. After that it changes
+// only from the account page or the unsubscribe link. Our database holds each customer's choice
 // and a dated record of every change (store.setMarketing). Resend holds the
 // subscriber list that newsletters are sent to: we add people when they opt
 // in and mark them unsubscribed when they opt out. Resend's own unsubscribe
@@ -10,7 +12,7 @@
 // choice is still saved here and can be synced later.
 
 import { HttpError, assertSameSitePost, json, readJson, type Env } from './http'
-import { currentUser, keys, rateLimit, setMarketing } from './store'
+import { currentUser, keys, rateLimit, setMarketing, type PublicUser } from './store'
 
 const RESEND = 'https://api.resend.com'
 
@@ -39,6 +41,18 @@ export async function syncContact(env: Env, email: string, subscribed: boolean):
     const added = await resend(env, 'POST', `/contacts/${id}/segments/${encodeURIComponent(env.RESEND_SEGMENT_ID)}`)
     if (!added.ok && added.status !== 409) console.error('Resend segment add failed', added.status, await added.text())
   }
+}
+
+/**
+ * Applies the sign-in box to a newly created account. Returning customers
+ * keep the choice they already made, so signing in again never re-subscribes
+ * someone who unsubscribed.
+ */
+export async function applySignInChoice(env: Env, ctx: ExecutionContext, user: PublicUser, news: boolean | undefined): Promise<void> {
+  if (!user.isNew || news === undefined) return
+  await setMarketing(env, user.id, news, 'sign_in_box')
+  user.marketing = news
+  if (news) ctx.waitUntil(syncContact(env, user.email, true).catch((error) => console.error('Resend contact sync failed', error)))
 }
 
 /** POST /me/marketing { optIn: boolean } from the account page. */

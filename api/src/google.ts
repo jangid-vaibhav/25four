@@ -4,6 +4,7 @@
 import { fromBase64Url, randomToken, safeEqual, toBase64Url } from './crypto'
 import { OAUTH_COOKIE, clearCookie, cookie, now, readCookie, redirect, type Env } from './http'
 import { welcomeIfNew } from './mail'
+import { applySignInChoice } from './marketing'
 import { createSession, normaliseEmail, upsertUserByGoogle } from './store'
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
@@ -27,6 +28,9 @@ export async function startGoogle(env: Env, request: Request): Promise<Response>
   const nonce = randomToken(24)
   const challenge = toBase64Url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)))
   const returnTo = safeReturnPath(url.searchParams.get('return'))
+  // The sign-in box: '1' ticked, '0' unticked, anything else means not shown.
+  const newsParam = url.searchParams.get('news')
+  const news = newsParam === '1' || newsParam === '0' ? newsParam : '-'
 
   const params = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID,
@@ -39,7 +43,7 @@ export async function startGoogle(env: Env, request: Request): Promise<Response>
     code_challenge_method: 'S256',
     prompt: 'select_account',
   })
-  const pending = [state, verifier, nonce, toBase64Url(new TextEncoder().encode(returnTo))].join('.')
+  const pending = [state, verifier, nonce, toBase64Url(new TextEncoder().encode(returnTo)), news].join('.')
   return redirect(`${AUTH_URL}?${params}`, [cookie(OAUTH_COOKIE, pending, 600)])
 }
 
@@ -63,8 +67,9 @@ export async function finishGoogle(env: Env, request: Request, ctx: ExecutionCon
   const pending = readCookie(request, OAUTH_COOKIE)?.split('.')
   const state = url.searchParams.get('state')
   const code = url.searchParams.get('code')
-  if (!pending || pending.length !== 4 || !state || !code || !safeEqual(state, pending[0])) return fail('google_state')
-  const [, verifier, nonce, returnEncoded] = pending
+  if (!pending || pending.length !== 5 || !state || !code || !safeEqual(state, pending[0])) return fail('google_state')
+  const [, verifier, nonce, returnEncoded, newsFlag] = pending
+  const news = newsFlag === '1' ? true : newsFlag === '0' ? false : undefined
   const returnTo = safeReturnPath(new TextDecoder().decode(fromBase64Url(returnEncoded)))
 
   if (!env.GOOGLE_CLIENT_SECRET) return fail('google_not_configured')
@@ -102,6 +107,7 @@ export async function finishGoogle(env: Env, request: Request, ctx: ExecutionCon
   const email = normaliseEmail(claims.email)
   const name = typeof claims.name === 'string' && claims.name.trim() ? claims.name.trim().slice(0, 120) : null
   const user = await upsertUserByGoogle(env, claims.sub, email, name)
+  await applySignInChoice(env, ctx, user, news)
   welcomeIfNew(env, ctx, user)
   const session = await createSession(env, user.id)
   return redirect(`${env.SITE_ORIGIN}${returnTo}`, [session, clearCookie(OAUTH_COOKIE)])
