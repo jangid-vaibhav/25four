@@ -72,6 +72,9 @@ html { scroll-padding-top: 88px; }
 .header-account:hover, .header-bag:hover { background: rgb(0 0 0 / .05); }
 .header-account:focus-visible, .header-bag:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
 .header-account[aria-current='page'], .header-bag[aria-current='page'] { color: var(--brand); }
+/* Icons sized to the logo: the glyphs sit at about the height of the wordmark. */
+.header-account svg, .header-bag svg { width: 19px; height: 19px; }
+.menu-toggle svg { width: 21px; height: 21px; }
 
 /* Phone menu, after Apple and Nothing: logo on the left, one menu button on
    the right, and a full-screen list of large links. Icons are Phosphor Light. */
