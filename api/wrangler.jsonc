@@ -22,7 +22,7 @@
     "SITE_ORIGIN": "https://25four.com",
     "API_ORIGIN": "https://api.25four.com",
     "GOOGLE_CLIENT_ID": "955366887563-33dqbavorn4n9t6q0475qqavk0dhdftp.apps.googleusercontent.com",
-    "MAIL_FROM": "25.four <hello@mail.25four.com>"
+    "MAIL_FROM": "25.four <hello@25four.com>"
   },
   // Secrets, set with `wrangler secret put` or in the Cloudflare dashboard, never in this file:
   //   GOOGLE_CLIENT_SECRET, RESEND_API_KEY, DATA_KEY, INDEX_KEY
