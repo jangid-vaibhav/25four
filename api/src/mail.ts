@@ -4,8 +4,14 @@
 import { HttpError, type Env } from './http'
 
 const BUSINESS_ADDRESS = '54, Vikas Nagar-B, Heerapura, Ajmer Road, Jaipur, Rajasthan 302021, India'
-const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-const SERIF = "Georgia,'Times New Roman',serif"
+// The site's fonts, served from 25four.com. Apple Mail, iPhone Mail and some
+// others load them; Gmail and Outlook ignore web fonts and use the fallbacks.
+const SANS = "Mulish,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+const SERIF = "Platypi,Georgia,'Times New Roman',serif"
+
+const fontFaces = (origin: string) =>
+  `<style>@font-face{font-family:'Platypi';font-style:normal;font-weight:300 800;src:url('${origin}/email/fonts/platypi.woff2') format('woff2')}` +
+  `@font-face{font-family:'Mulish';font-style:normal;font-weight:200 1000;src:url('${origin}/email/fonts/mulish.woff2') format('woff2')}</style>`
 
 export interface Email {
   subject: string
@@ -20,7 +26,7 @@ const escapeHtml = (value: string) =>
 
 function layout(env: Env, preview: string, body: string, footerNote: string): string {
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>25.four</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>25.four</title>${fontFaces(env.SITE_ORIGIN)}</head>
 <body style="margin:0;padding:0;background:#ffffff">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preview)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 24px">
@@ -38,7 +44,7 @@ ${body}
 }
 
 const heading = (text: string) =>
-  `<tr><td style="font-family:${SERIF};font-size:28px;line-height:1.25;font-weight:normal;color:#1d1d1f;padding:0 0 20px">${text}</td></tr>`
+  `<tr><td style="font-family:${SERIF};font-size:30px;line-height:1.2;font-weight:300;color:#1d1d1f;padding:0 0 20px">${text}</td></tr>`
 const paragraph = (html: string, bottom = 16) =>
   `<tr><td style="font-family:${SANS};font-size:16px;line-height:1.6;color:#424245;padding:0 0 ${bottom}px">${html}</td></tr>`
 const button = (href: string, label: string) =>
