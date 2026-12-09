@@ -1,5 +1,6 @@
 // Account page: sign in with Google or an emailed code, then show the account.
 import './legal.css'
+import './nav'
 import './account.css'
 
 const API = (import.meta.env.VITE_API_ORIGIN as string | undefined) ?? 'https://api.25four.com'

@@ -71,6 +71,42 @@ html { scroll-padding-top: 88px; }
 .header-account:hover { background: rgb(0 0 0 / .05); }
 .header-account:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
 .header-account[aria-current='page'] { color: var(--brand); }
+
+/* Phone menu, after Apple and Nothing: logo on the left, one menu button on
+   the right, and a full-screen list of large links. Icons are Phosphor Light. */
+.menu-toggle, .nav-account { display: none; }
+.menu-toggle {
+  place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--heading); cursor: pointer;
+}
+.menu-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+.menu-toggle .icon-close, .menu-open .menu-toggle .icon-open { display: none; }
+.menu-open .menu-toggle .icon-close { display: block; }
+
+@media (max-width: 650px) {
+  .js .legal-header { flex-wrap: nowrap; min-height: 56px; }
+  .js .header-account { display: none; }
+  .js .menu-toggle { display: grid; }
+  .js .legal-header nav {
+    display: none; position: fixed; inset: 56px 0 0; z-index: 9;
+    flex-direction: column; flex-wrap: nowrap; gap: 0; margin: 0;
+    padding: 16px 24px max(32px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+    background: #fff;
+  }
+  /* The blur would trap the fixed menu inside the bar, so the bar goes solid while it is open. */
+  .js .legal-header.menu-open { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .js .menu-open nav { display: flex; animation: menu-in .24s ease-out; }
+  .js .legal-header nav a { padding: 10px 0; font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1.25; color: var(--heading); }
+  .js .legal-header nav a[aria-current='page'] { text-decoration-thickness: 2px; text-underline-offset: 8px; }
+  .js .legal-header .nav-account {
+    display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--line);
+    font-family: var(--body); font-weight: 400; font-size: 17px;
+  }
+  .js .legal-header .nav-account[aria-current='page'] { color: var(--brand-text); text-decoration: none; }
+  .menu-locked { overflow: hidden; }
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .js .menu-open nav { animation: none; } }
 .legal-header nav a { text-decoration: none; color: var(--muted); transition: color .15s; }
 .legal-header nav a:hover { color: var(--heading); }
 .legal-header nav a[aria-current='page'] { color: var(--heading); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -118,15 +154,16 @@ html { scroll-padding-top: 88px; }
 .legal-footer span { margin-left: auto; }
 
 @media (max-width: 650px) {
-  html { scroll-padding-top: 108px; }
-  .legal-header { padding-block: 12px 4px; gap: 6px 32px; }
+  html:not(.js) { scroll-padding-top: 108px; }
+  html:not(.js) .legal-header { padding-block: 12px 4px; gap: 6px 32px; }
   .wordmark img { width: 40px; }
   .wordmark span { font-size: 18px; }
-  .header-account { order: 1; margin-left: auto; margin-right: -9px; }
-  .legal-header nav { order: 2; margin-left: 0; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; font-size: 14px; white-space: nowrap; }
-  .legal-header nav::-webkit-scrollbar { display: none; }
-  .legal-header .nav-long { display: none; }
-  .legal-header nav a { padding-block: 8px; }
+  /* Without JavaScript the links stay as a scrolling row under the logo. */
+  html:not(.js) .header-account { order: 1; margin-left: auto; margin-right: -9px; }
+  html:not(.js) .legal-header nav { order: 2; margin-left: 0; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; font-size: 14px; white-space: nowrap; }
+  html:not(.js) .legal-header nav::-webkit-scrollbar { display: none; }
+  html:not(.js) .legal-header .nav-long { display: none; }
+  html:not(.js) .legal-header nav a { padding-block: 8px; }
   .legal-main { padding-top: 36px; }
   .legal-main h1 { font-size: 32px; }
   .legal-main .lead { font-size: 18px; }

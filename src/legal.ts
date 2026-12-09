@@ -1,5 +1,6 @@
 // Entry for the policy pages: loads the brand fonts and styles.
 import './legal.css'
+import './nav'
 
 // On phones the tables stack into one block per row. Copy each column's
 // heading onto its cells so the stacked values keep their labels.
