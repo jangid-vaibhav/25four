@@ -28,7 +28,8 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 .legal-header, .legal-main, .legal-footer { width: min(100% - 48px, 760px); margin-inline: auto; }
 .legal-header { display: flex; align-items: center; justify-content: space-between; padding: 40px 0 0; }
-.legal-header nav { display: flex; gap: 24px; font-size: 15px; }
+.legal-header { flex-wrap: wrap; gap: 16px 32px; }
+.legal-header nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; }
 .legal-header nav a { text-decoration: none; color: var(--muted); }
 .legal-header nav a[aria-current='page'] { color: var(--ink); text-decoration: underline; }
 
@@ -58,6 +59,10 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .legal-main th { font-weight: 600; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .legal-main td:first-child { font-weight: 600; min-width: 150px; }
 
+.legal-main .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0 0 48px; }
+.legal-main .facts div { background: #fff; padding: 18px 20px; }
+.legal-main .facts strong { display: block; font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1.25; margin-bottom: 6px; }
+.legal-main .facts span { display: block; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .legal-main .contact { font-style: normal; border-left: 2px solid var(--ink); padding: 4px 0 4px 20px; margin: 0 0 16px; }
 
 /* Details still to fill in. The build refuses to publish a page that has any. */
@@ -70,7 +75,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   .legal-header { padding-top: 28px; }
   .wordmark img { width: 44px; }
   .wordmark span { font-size: 19px; }
-  .legal-header nav { gap: 16px; font-size: 14px; }
+  .legal-header nav { width: 100%; gap: 6px 18px; font-size: 14px; }
   .legal-main { padding-top: 48px; }
   .legal-main h1 { font-size: 32px; }
   .legal-main .lead { font-size: 19px; }

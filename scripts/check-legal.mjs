@@ -1,7 +1,7 @@
-// Stops a build that would publish the privacy or terms page with details still to fill in.
+// Stops a build that would publish a policy page with details still to fill in.
 import { readFileSync } from 'node:fs'
 
-const pages = ['privacy/index.html', 'terms/index.html']
+const pages = ['privacy/index.html', 'terms/index.html', 'shipping-returns/index.html', 'warranty-care/index.html']
 const missing = pages.flatMap((page) =>
   [...readFileSync(new URL(`../${page}`, import.meta.url), 'utf8').matchAll(/\[TODO: ([^\]]+)\]/g)]
     .map((match) => `  ${page}: ${match[1]}`),
