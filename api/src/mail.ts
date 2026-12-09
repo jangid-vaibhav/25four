@@ -48,7 +48,7 @@ const heading = (text: string) =>
 const paragraph = (html: string, bottom = 16) =>
   `<tr><td style="font-family:${SANS};font-size:16px;line-height:1.6;color:#424245;padding:0 0 ${bottom}px">${html}</td></tr>`
 const button = (href: string, label: string) =>
-  `<tr><td style="padding:16px 0 32px"><a href="${href}" style="display:inline-block;background:#ad4f39;color:#ffffff;font-family:${SANS};font-size:15px;font-weight:600;line-height:1;text-decoration:none;padding:16px 28px;border-radius:999px">${label}</a></td></tr>`
+  `<tr><td style="padding:8px 0 28px"><a href="${href}" style="display:inline-block;background:#ad4f39;color:#ffffff;font-family:${SANS};font-size:14px;font-weight:600;line-height:1;text-decoration:none;padding:12px 22px;border-radius:999px">${label}</a></td></tr>`
 
 export function signInCodeEmail(env: Env, code: string): Email {
   const preview = 'It expires in 10 minutes.'
