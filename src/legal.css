@@ -66,11 +66,12 @@ html { scroll-padding-top: 88px; }
 }
 .legal-header nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; margin-left: auto; }
 
-/* Account icon, top right, as on Nothing and CMF. The cart will sit beside it. */
-.header-account { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 -9px 0 -12px; border-radius: 50%; color: var(--heading); transition: background-color .15s; }
-.header-account:hover { background: rgb(0 0 0 / .05); }
-.header-account:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
-.header-account[aria-current='page'] { color: var(--brand); }
+/* Account, bag and (on phones) menu icons, top right, as on Nothing and Apple. */
+.header-actions { display: flex; align-items: center; gap: 4px; margin: 0 -10px 0 -12px; }
+.header-account, .header-bag { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--heading); transition: background-color .15s; }
+.header-account:hover, .header-bag:hover { background: rgb(0 0 0 / .05); }
+.header-account:focus-visible, .header-bag:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+.header-account[aria-current='page'], .header-bag[aria-current='page'] { color: var(--brand); }
 
 /* Phone menu, after Apple and Nothing: logo on the left, one menu button on
    the right, and a full-screen list of large links. Icons are Phosphor Light. */
@@ -85,7 +86,7 @@ html { scroll-padding-top: 88px; }
 
 @media (max-width: 650px) {
   .js .legal-header { flex-wrap: nowrap; min-height: 56px; }
-  .js .header-account { display: none; }
+  .js .header-actions { gap: 0; }
   .js .menu-toggle { display: grid; }
   .js .legal-header nav {
     display: none; position: fixed; inset: 56px 0 0; z-index: 9;
@@ -159,7 +160,7 @@ html { scroll-padding-top: 88px; }
   .wordmark img { width: 40px; }
   .wordmark span { font-size: 18px; }
   /* Without JavaScript the links stay as a scrolling row under the logo. */
-  html:not(.js) .header-account { order: 1; margin-left: auto; margin-right: -9px; }
+  html:not(.js) .header-actions { order: 1; margin-left: auto; }
   html:not(.js) .legal-header nav { order: 2; margin-left: 0; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; font-size: 14px; white-space: nowrap; }
   html:not(.js) .legal-header nav::-webkit-scrollbar { display: none; }
   html:not(.js) .legal-header .nav-long { display: none; }

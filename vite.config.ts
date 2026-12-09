@@ -16,6 +16,7 @@ export default defineConfig({
         terms: page('./terms/index.html'),
         shippingReturns: page('./shipping-returns/index.html'),
         warrantyCare: page('./warranty-care/index.html'), account: page('./account/index.html'),
+        bag: page('./bag/index.html'),
       },
     },
   },
