@@ -1,6 +1,16 @@
 @import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/platypi';
 
+/* Mulish (SIL Open Font License, see fonts/Mulish-OFL.txt), self-hosted. */
+@font-face {
+  font-family: 'Mulish Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('./fonts/mulish-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* Brand: terracotta from the logo. Used sparingly, for accents only. */
   --brand: #cd6349;
@@ -12,9 +22,12 @@
   --muted: #6e6e73;
   --line: #e3e3e6;
   --wash: #f5f5f7;
-  --display: 'Space Grotesk Variable', sans-serif;
+  /* Two fonts: Platypi for headings, Mulish for everything else.
+     Space Grotesk appears only in the 25.four logotype. */
+  --logo: 'Space Grotesk Variable', sans-serif;
   --serif: 'Platypi Variable', serif;
-  font-family: 'Space Grotesk Variable', sans-serif;
+  --body: 'Mulish Variable', sans-serif;
+  font-family: var(--body);
   font-size: 16px;
   line-height: 1.65;
   color: var(--text);
@@ -52,18 +65,18 @@ html { scroll-padding-top: 88px; }
 .legal-header nav a:hover { color: var(--heading); }
 .legal-header nav a[aria-current='page'] { color: var(--heading); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
-.wordmark { color: var(--heading); display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.wordmark { font-family: var(--logo); color: var(--heading); display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .wordmark img { width: 48px; height: auto; display: block; }
 .wordmark span { font-size: 20px; font-weight: 300; line-height: 1; }
 .wordmark b { font-weight: 700; }
 
-.legal-main { padding: 56px 0 48px; font-family: var(--serif); font-size: 18px; line-height: 1.65; }
+.legal-main { padding: 56px 0 48px; font-size: 17px; line-height: 1.7; }
 .legal-main h1, .legal-main h2, .legal-main h3, .legal-main strong, .legal-main td:first-child { color: var(--heading); }
-.legal-main h1 { font-family: var(--display); font-weight: 500; font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 12px; }
-.legal-main .updated { font-family: var(--display); color: var(--muted); font-size: 14px; margin: 0 0 40px; }
+.legal-main h1 { font-family: var(--serif); font-weight: 300; font-size: 56px; line-height: 1.1; letter-spacing: -0.015em; margin: 0 0 14px; }
+.legal-main .updated { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 40px; }
 .legal-main .lead { color: var(--heading); font-family: var(--serif); font-weight: 300; font-size: 24px; line-height: 1.5; margin: 0 0 48px; }
-.legal-main h2 { font-family: var(--display); font-weight: 500; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; margin: 72px 0 14px; }
-.legal-main h3 { font-family: var(--display); font-size: 17px; font-weight: 600; margin: 32px 0 8px; }
+.legal-main h2 { font-family: var(--serif); font-weight: 300; font-size: 32px; line-height: 1.25; margin: 56px 0 14px; padding-top: 28px; border-top: 1px solid var(--line); }
+.legal-main h3 { font-size: 17px; font-weight: 700; margin: 32px 0 8px; }
 .legal-main p, .legal-main ul, .legal-main ol { margin: 0 0 16px; }
 .legal-main ul, .legal-main ol { padding-left: 22px; }
 .legal-main li { margin-bottom: 8px; }
@@ -77,15 +90,14 @@ html { scroll-padding-top: 88px; }
 .legal-main .summary li:last-child { margin-bottom: 0; }
 
 .table-wrap { overflow-x: auto; margin: 0 0 16px; }
-.legal-main table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.legal-main table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.55; }
 .legal-main th, .legal-main td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
-.legal-main th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.legal-main td:first-child { font-family: var(--display); font-size: 15px; font-weight: 500; min-width: 150px; }
+.legal-main th { font-weight: 700; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.legal-main td:first-child { font-weight: 700; min-width: 150px; }
 
 .legal-main .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0 0 48px; }
 .legal-main .facts div { background: #fff; padding: 18px 20px; }
-.legal-main .facts { font-family: var(--display); }
-.legal-main .facts strong { display: block; font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -0.01em; line-height: 1.25; margin-bottom: 6px; }
+.legal-main .facts strong { display: block; font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1.2; margin-bottom: 6px; }
 .legal-main .facts span { display: block; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .legal-main .contact { font-style: normal; border-left: 3px solid var(--brand); padding: 4px 0 4px 20px; margin: 0 0 16px; }
 
@@ -105,10 +117,10 @@ html { scroll-padding-top: 88px; }
   .legal-header .nav-long { display: none; }
   .legal-header nav a { padding-block: 8px; }
   .legal-main { padding-top: 36px; }
-  .legal-main h1 { font-size: 32px; }
+  .legal-main h1 { font-size: 38px; }
   .legal-main .lead { font-size: 20px; }
   .legal-main { font-size: 17px; }
-  .legal-main h2 { font-size: 22px; margin-top: 56px; }
+  .legal-main h2 { font-size: 26px; margin-top: 44px; padding-top: 24px; }
   .legal-main .summary { padding: 20px; }
   .legal-main table, .legal-main tbody, .legal-main tr, .legal-main td { display: block; width: 100%; }
   .legal-main thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -117,6 +129,7 @@ html { scroll-padding-top: 88px; }
   .legal-main td { border: 0; padding: 0 0 8px; }
   .legal-main td:last-child { padding-bottom: 0; }
   .legal-main td:first-child { font-size: 16px; padding-bottom: 10px; }
-  .legal-main td:not(:first-child)[data-label]::before { content: attr(data-label); display: block; font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .legal-main .facts strong { font-size: 24px; }
+  .legal-main td:not(:first-child)[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
   .legal-footer span { margin-left: 0; width: 100%; }
 }
