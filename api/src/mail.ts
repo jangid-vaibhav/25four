@@ -9,9 +9,27 @@ const BUSINESS_ADDRESS = '54, Vikas Nagar-B, Heerapura, Ajmer Road, Jaipur, Raja
 const SANS = "Mulish,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 const SERIF = "Platypi,Georgia,'Times New Roman',serif"
 
-const fontFaces = (origin: string) =>
+const LOGOTYPE = "'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif"
+
+// Dark mode. Apple Mail, iPhone Mail and Outlook for Mac read the media query
+// below and switch to these colours. Gmail ignores it and darkens the email
+// itself; that is why the wordmark is live text (which Gmail lightens) beside
+// a terracotta mark that reads on both light and dark backgrounds.
+const DARK_CSS =
+  '@media (prefers-color-scheme:dark){' +
+  '.bg{background:#161617!important}' +
+  '.h,.wm,.code{color:#f5f5f7!important}' +
+  '.p{color:#d2d2d7!important}' +
+  '.muted{color:#98989d!important}' +
+  '.line{border-color:#3a3a3c!important}' +
+  '.btn{background:#cd6349!important;color:#ffffff!important}' +
+  '.lnk{color:#e8957f!important}}'
+
+const headStyles = (origin: string) =>
   `<style>@font-face{font-family:'Platypi';font-style:normal;font-weight:300 800;src:url('${origin}/email/fonts/platypi.woff2') format('woff2')}` +
-  `@font-face{font-family:'Mulish';font-style:normal;font-weight:200 1000;src:url('${origin}/email/fonts/mulish.woff2') format('woff2')}</style>`
+  `@font-face{font-family:'Mulish';font-style:normal;font-weight:200 1000;src:url('${origin}/email/fonts/mulish.woff2') format('woff2')}` +
+  `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;src:url('${origin}/email/fonts/space-grotesk.woff2') format('woff2')}` +
+  `${DARK_CSS}</style>`
 
 export interface Email {
   subject: string
@@ -26,16 +44,19 @@ const escapeHtml = (value: string) =>
 
 function layout(env: Env, preview: string, body: string, footerNote: string): string {
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>25.four</title>${fontFaces(env.SITE_ORIGIN)}</head>
-<body style="margin:0;padding:0;background:#ffffff">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>25.four</title>${headStyles(env.SITE_ORIGIN)}</head>
+<body class="bg" style="margin:0;padding:0;background:#ffffff">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preview)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 24px">
+<table class="bg" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 24px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
-<tr><td style="padding:0 0 40px"><a href="${env.SITE_ORIGIN}/"><img src="${env.SITE_ORIGIN}/email/logo.png" width="124" height="23" alt="25.four" style="display:block;border:0;width:124px;height:auto"></a></td></tr>
+<tr><td style="padding:0 0 40px"><a href="${env.SITE_ORIGIN}/" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding:0 14px 0 0;vertical-align:middle"><img src="${env.SITE_ORIGIN}/email/mark.png" width="44" height="13" alt="" style="display:block;border:0;width:44px;height:13px"></td>
+<td class="wm" style="vertical-align:middle;font-family:${LOGOTYPE};font-size:19px;line-height:1;font-weight:300;color:#1d1d1f;white-space:nowrap">25.<span style="font-weight:700">four</span></td>
+</tr></table></a></td></tr>
 ${body}
 <tr><td style="height:40px;line-height:40px;font-size:0">&nbsp;</td></tr>
-<tr><td style="border-top:1px solid #e3e3e6;height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
-<tr><td style="font-family:${SANS};font-size:12px;line-height:1.6;color:#6e6e73">
+<tr><td class="line" style="border-top:1px solid #e3e3e6;height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
+<tr><td class="muted" style="font-family:${SANS};font-size:12px;line-height:1.6;color:#6e6e73">
 <p style="margin:0 0 8px">${footerNote}</p>
 <p style="margin:0">25.four &middot; ${escapeHtml(BUSINESS_ADDRESS)}</p>
 </td></tr>
@@ -44,17 +65,17 @@ ${body}
 }
 
 const heading = (text: string) =>
-  `<tr><td style="font-family:${SERIF};font-size:30px;line-height:1.2;font-weight:300;color:#1d1d1f;padding:0 0 20px">${text}</td></tr>`
+  `<tr><td class="h" style="font-family:${SERIF};font-size:30px;line-height:1.2;font-weight:300;color:#1d1d1f;padding:0 0 20px">${text}</td></tr>`
 const paragraph = (html: string, bottom = 16) =>
-  `<tr><td style="font-family:${SANS};font-size:16px;line-height:1.6;color:#424245;padding:0 0 ${bottom}px">${html}</td></tr>`
+  `<tr><td class="p" style="font-family:${SANS};font-size:16px;line-height:1.6;color:#424245;padding:0 0 ${bottom}px">${html}</td></tr>`
 const button = (href: string, label: string) =>
-  `<tr><td style="padding:8px 0 28px"><a href="${href}" style="display:inline-block;background:#ad4f39;color:#ffffff;font-family:${SANS};font-size:14px;font-weight:600;line-height:1;text-decoration:none;padding:12px 22px;border-radius:999px">${label}</a></td></tr>`
+  `<tr><td style="padding:8px 0 28px"><a class="btn" href="${href}" style="display:inline-block;background:#ad4f39;color:#ffffff;font-family:${SANS};font-size:14px;font-weight:600;line-height:1;text-decoration:none;padding:12px 22px;border-radius:999px">${label}</a></td></tr>`
 
 export function signInCodeEmail(env: Env, code: string): Email {
   const preview = 'It expires in 10 minutes.'
   const body = [
     heading('Your sign-in code'),
-    `<tr><td style="font-family:${SANS};font-size:36px;letter-spacing:10px;font-weight:600;color:#1d1d1f;padding:4px 0 24px">${code}</td></tr>`,
+    `<tr><td class="code" style="font-family:${SANS};font-size:36px;letter-spacing:10px;font-weight:600;color:#1d1d1f;padding:4px 0 24px">${code}</td></tr>`,
     paragraph('Enter it on 25four.com to sign in. It expires in 10 minutes.'),
     paragraph('If you did not ask for this code, you can ignore this email. Nobody can sign in without it.', 0),
   ].join('\n')
@@ -84,7 +105,7 @@ export function welcomeEmail(env: Env, name: string | null): Email {
     paragraph('Thank you for creating an account. We make lamps in Jaipur, each edition inspired by a craft of Rajasthan.'),
     paragraph('Your account is where you can follow your orders, arrange a return and find your warranty.'),
     button(account, 'Go to your account'),
-    paragraph(`Questions about anything? Reply to this email or write to <a href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
+    paragraph(`Questions about anything? Reply to this email or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
   ].join('\n')
   return {
     subject: 'Welcome to 25.four',
