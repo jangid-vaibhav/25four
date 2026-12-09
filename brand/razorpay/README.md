@@ -32,8 +32,9 @@ and set the brand name to `25.four`.
 
 ## Font
 
-The site uses three fonts: Space Grotesk (body and the "25.four" wordmark),
-Unbounded (product titles) and Platypi (serif headings). Razorpay applies one
+The 25.four brand uses two fonts: Space Grotesk (body, headings and the
+"25.four" wordmark) and Platypi (serif). Unbounded appears on the site only
+for one product line and is not a brand font. Razorpay applies one
 font to all text, so match the body font. Pick the first of these that the
 **Font** dropdown offers:
 
