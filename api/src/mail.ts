@@ -1,0 +1,126 @@
+// Emails we send through Resend, in one shared layout that follows the site:
+// white page, neutral text, a serif heading and terracotta for actions.
+
+import { HttpError, type Env } from './http'
+
+const BUSINESS_ADDRESS = '54, Vikas Nagar-B, Heerapura, Ajmer Road, Jaipur, Rajasthan 302021, India'
+const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+const SERIF = "Georgia,'Times New Roman',serif"
+
+export interface Email {
+  subject: string
+  /** Shown after the subject in most inboxes. */
+  preview: string
+  html: string
+  text: string
+}
+
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+
+function layout(env: Env, preview: string, body: string, footerNote: string): string {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>25.four</title></head>
+<body style="margin:0;padding:0;background:#ffffff">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preview)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 24px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 0 40px"><a href="${env.SITE_ORIGIN}/"><img src="${env.SITE_ORIGIN}/email/logo.png" width="124" height="23" alt="25.four" style="display:block;border:0;width:124px;height:auto"></a></td></tr>
+${body}
+<tr><td style="height:40px;line-height:40px;font-size:0">&nbsp;</td></tr>
+<tr><td style="border-top:1px solid #e3e3e6;height:24px;line-height:24px;font-size:0">&nbsp;</td></tr>
+<tr><td style="font-family:${SANS};font-size:12px;line-height:1.6;color:#6e6e73">
+<p style="margin:0 0 8px">${footerNote}</p>
+<p style="margin:0">25.four &middot; ${escapeHtml(BUSINESS_ADDRESS)}</p>
+</td></tr>
+</table></td></tr></table>
+</body></html>`
+}
+
+const heading = (text: string) =>
+  `<tr><td style="font-family:${SERIF};font-size:28px;line-height:1.25;font-weight:normal;color:#1d1d1f;padding:0 0 20px">${text}</td></tr>`
+const paragraph = (html: string, bottom = 16) =>
+  `<tr><td style="font-family:${SANS};font-size:16px;line-height:1.6;color:#424245;padding:0 0 ${bottom}px">${html}</td></tr>`
+const button = (href: string, label: string) =>
+  `<tr><td style="padding:16px 0 32px"><a href="${href}" style="display:inline-block;background:#ad4f39;color:#ffffff;font-family:${SANS};font-size:15px;font-weight:600;line-height:1;text-decoration:none;padding:16px 28px;border-radius:999px">${label}</a></td></tr>`
+
+export function signInCodeEmail(env: Env, code: string): Email {
+  const preview = 'It expires in 10 minutes.'
+  const body = [
+    heading('Your sign-in code'),
+    `<tr><td style="font-family:${SANS};font-size:36px;letter-spacing:10px;font-weight:600;color:#1d1d1f;padding:4px 0 24px">${code}</td></tr>`,
+    paragraph('Enter it on 25four.com to sign in. It expires in 10 minutes.'),
+    paragraph('If you did not ask for this code, you can ignore this email. Nobody can sign in without it.', 0),
+  ].join('\n')
+  return {
+    subject: `${code} is your 25.four sign-in code`,
+    preview,
+    html: layout(env, preview, body, 'You received this email because someone asked to sign in to 25four.com with this address.'),
+    text: [
+      `Your 25.four sign-in code is ${code}`,
+      '',
+      'Enter it on 25four.com to sign in. It expires in 10 minutes.',
+      'If you did not ask for this code, you can ignore this email. Nobody can sign in without it.',
+      '',
+      `25.four · ${BUSINESS_ADDRESS}`,
+    ].join('\n'),
+  }
+}
+
+export function welcomeEmail(env: Env, name: string | null): Email {
+  const firstName = name?.trim().split(/\s+/)[0]
+  const greeting = firstName ? `Hello ${escapeHtml(firstName)},` : 'Hello,'
+  const account = `${env.SITE_ORIGIN}/account/`
+  const preview = 'Your account is ready.'
+  const body = [
+    heading('Welcome to 25.four'),
+    paragraph(greeting),
+    paragraph('Thank you for creating an account. We make lamps in Jaipur, each edition inspired by a craft of Rajasthan.'),
+    paragraph('Your account is where you can follow your orders, arrange a return and find your warranty.'),
+    button(account, 'Go to your account'),
+    paragraph(`Questions about anything? Reply to this email or write to <a href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
+  ].join('\n')
+  return {
+    subject: 'Welcome to 25.four',
+    preview,
+    html: layout(env, preview, body, 'You received this email because you created an account at 25four.com.'),
+    text: [
+      firstName ? `Hello ${firstName},` : 'Hello,',
+      '',
+      'Thank you for creating an account. We make lamps in Jaipur, each edition inspired by a craft of Rajasthan.',
+      '',
+      'Your account is where you can follow your orders, arrange a return and find your warranty:',
+      account,
+      '',
+      'Questions about anything? Reply to this email or write to support@25four.com.',
+      '',
+      `25.four · ${BUSINESS_ADDRESS}`,
+    ].join('\n'),
+  }
+}
+
+/** Sends one email through Resend. In local development without a key it is logged instead. */
+export async function sendEmail(env: Env, to: string, email: Email): Promise<void> {
+  if (!env.RESEND_API_KEY) {
+    if (env.DEV_MODE === '1') {
+      console.log(`[dev] email to ${to}: ${email.subject}\n${email.text}`)
+      return
+    }
+    throw new HttpError(503, 'email_not_configured')
+  }
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: email.subject, html: email.html, text: email.text }),
+  })
+  if (!response.ok) {
+    console.error('Resend error', response.status, await response.text())
+    throw new HttpError(502, 'email_failed')
+  }
+}
+
+/** Sends the welcome email once, after the sign-in that created the account. Never fails the sign-in. */
+export function welcomeIfNew(env: Env, ctx: ExecutionContext, user: { email: string; name: string | null; isNew?: boolean }): void {
+  if (!user.isNew) return
+  ctx.waitUntil(sendEmail(env, user.email, welcomeEmail(env, user.name)).catch((error) => console.error('Welcome email failed', error)))
+}

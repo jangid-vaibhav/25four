@@ -3,6 +3,7 @@
 
 import { randomCode, safeEqual } from './crypto'
 import { HttpError, assertSameSitePost, clientIp, json, now, readJson, type Env } from './http'
+import { sendEmail, signInCodeEmail, welcomeIfNew } from './mail'
 import { createSession, keys, normaliseEmail, rateLimit, upsertUserByEmail } from './store'
 
 const CODE_SECONDS = 10 * 60
@@ -41,12 +42,12 @@ export async function startEmailSignIn(env: Env, request: Request): Promise<Resp
        sends = ?5, window_start = ?6`,
   ).bind(emailIdx, codeHash, t + CODE_SECONDS, t, inWindow ? existing.sends + 1 : 1, inWindow ? existing.window_start : t).run()
 
-  await sendCode(env, email, code)
+  await sendEmail(env, email, signInCodeEmail(env, code))
   // Same answer whether or not an account exists, so addresses can't be probed.
   return json({ ok: true, expiresInSeconds: CODE_SECONDS })
 }
 
-export async function verifyEmailSignIn(env: Env, request: Request): Promise<Response> {
+export async function verifyEmailSignIn(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
   assertSameSitePost(env, request)
   const body = await readJson<{ email?: unknown; code?: unknown }>(request)
   const email = normaliseEmail(body.email)
@@ -73,41 +74,7 @@ export async function verifyEmailSignIn(env: Env, request: Request): Promise<Res
 
   await env.DB.prepare('DELETE FROM login_codes WHERE email_idx = ?').bind(emailIdx).run()
   const user = await upsertUserByEmail(env, email)
+  welcomeIfNew(env, ctx, user)
   const sessionCookie = await createSession(env, user.id)
-  return json({ user: { email: user.email, name: user.name } }, { headers: { 'Set-Cookie': sessionCookie } })
-}
-
-async function sendCode(env: Env, email: string, code: string): Promise<void> {
-  if (!env.RESEND_API_KEY) {
-    if (env.DEV_MODE === '1') {
-      console.log(`[dev] sign-in code for ${email}: ${code}`)
-      return
-    }
-    throw new HttpError(503, 'email_not_configured')
-  }
-  const text = [
-    `Your 25.four sign-in code is ${code}`,
-    '',
-    'It expires in 10 minutes. If you did not ask for it, you can ignore this email.',
-    '',
-    '25.four · 25four.com',
-  ].join('\n')
-  const html = `<!doctype html><html><body style="margin:0;padding:32px 20px;background:#ffffff;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#424245">
-<div style="max-width:440px;margin:0 auto">
-<p style="font-size:15px;margin:0 0 24px;color:#1d1d1f"><strong>25.four</strong></p>
-<p style="font-size:15px;line-height:1.6;margin:0 0 16px">Your sign-in code is</p>
-<p style="font-size:32px;letter-spacing:8px;font-weight:600;color:#1d1d1f;margin:0 0 24px">${code}</p>
-<p style="font-size:14px;line-height:1.6;margin:0 0 32px">It expires in 10 minutes. If you did not ask for it, you can ignore this email.</p>
-<p style="font-size:12px;color:#6e6e73;margin:0">25.four · <a href="https://25four.com" style="color:#ad4f39">25four.com</a></p>
-</div></body></html>`
-
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: [email], subject: `${code} is your 25.four sign-in code`, text, html }),
-  })
-  if (!response.ok) {
-    console.error('Resend error', response.status, await response.text())
-    throw new HttpError(502, 'email_failed')
-  }
+  return json({ user: { email: user.email, name: user.name, marketing: user.marketing } }, { headers: { 'Set-Cookie': sessionCookie } })
 }

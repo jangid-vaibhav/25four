@@ -3,6 +3,7 @@
 
 import { fromBase64Url, randomToken, safeEqual, toBase64Url } from './crypto'
 import { OAUTH_COOKIE, clearCookie, cookie, now, readCookie, redirect, type Env } from './http'
+import { welcomeIfNew } from './mail'
 import { createSession, normaliseEmail, upsertUserByGoogle } from './store'
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
@@ -53,7 +54,7 @@ interface IdTokenClaims {
   nonce?: string
 }
 
-export async function finishGoogle(env: Env, request: Request): Promise<Response> {
+export async function finishGoogle(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url)
   const fail = (reason: string) =>
     redirect(`${env.SITE_ORIGIN}/account/?error=${encodeURIComponent(reason)}`, [clearCookie(OAUTH_COOKIE)])
@@ -101,6 +102,7 @@ export async function finishGoogle(env: Env, request: Request): Promise<Response
   const email = normaliseEmail(claims.email)
   const name = typeof claims.name === 'string' && claims.name.trim() ? claims.name.trim().slice(0, 120) : null
   const user = await upsertUserByGoogle(env, claims.sub, email, name)
+  welcomeIfNew(env, ctx, user)
   const session = await createSession(env, user.id)
   return redirect(`${env.SITE_ORIGIN}${returnTo}`, [session, clearCookie(OAUTH_COOKIE)])
 }

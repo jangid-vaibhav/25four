@@ -9,6 +9,10 @@ export interface Env {
   // Secrets
   GOOGLE_CLIENT_SECRET?: string
   RESEND_API_KEY?: string
+  /** Resend key with full access, for the newsletter subscriber list. */
+  RESEND_MARKETING_KEY?: string
+  /** Resend segment that newsletters go to (not secret). */
+  RESEND_SEGMENT_ID?: string
   DATA_KEY: string
   INDEX_KEY: string
   /** "1" only in local development: allows http origins and prints sign-in codes. */

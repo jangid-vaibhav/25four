@@ -10,13 +10,20 @@ export interface PublicUser {
   id: string
   email: string
   name: string | null
+  /** True only on the sign-in that created the account. */
+  isNew?: boolean
+  /** Has agreed to marketing emails. */
+  marketing: boolean
 }
 
 interface UserRow {
   id: string
   email_enc: string
   name_enc: string | null
+  marketing_opt_in: number
 }
+
+const USER_COLUMNS = 'id, email_enc, name_enc, marketing_opt_in'
 
 export function keys(env: Env): Promise<Keys> {
   return loadKeys(env.DATA_KEY, env.INDEX_KEY)
@@ -34,6 +41,7 @@ async function toPublic(k: Keys, row: UserRow): Promise<PublicUser> {
     id: row.id,
     email: await k.decrypt(row.email_enc),
     name: row.name_enc ? await k.decrypt(row.name_enc) : null,
+    marketing: row.marketing_opt_in === 1,
   }
 }
 
@@ -42,7 +50,7 @@ export async function upsertUserByEmail(env: Env, email: string): Promise<Public
   const k = await keys(env)
   const emailIdx = await k.index(`email:${email}`)
   const t = now()
-  const existing = await env.DB.prepare('SELECT id, email_enc, name_enc FROM users WHERE email_idx = ?')
+  const existing = await env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE email_idx = ?`)
     .bind(emailIdx).first<UserRow>()
   if (existing) {
     await env.DB.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').bind(t, existing.id).run()
@@ -52,7 +60,7 @@ export async function upsertUserByEmail(env: Env, email: string): Promise<Public
   const emailEnc = await k.encrypt(email)
   await env.DB.prepare('INSERT INTO users (id, email_idx, email_enc, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)')
     .bind(id, emailIdx, emailEnc, t, t).run()
-  return { id, email, name: null }
+  return { id, email, name: null, isNew: true, marketing: false }
 }
 
 /**
@@ -66,9 +74,9 @@ export async function upsertUserByGoogle(env: Env, sub: string, email: string, n
   const t = now()
   const nameEnc = name ? await k.encrypt(name) : null
 
-  const bySub = await env.DB.prepare('SELECT id, email_enc, name_enc FROM users WHERE google_sub_idx = ?')
+  const bySub = await env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE google_sub_idx = ?`)
     .bind(subIdx).first<UserRow>()
-  const byEmail = bySub ?? await env.DB.prepare('SELECT id, email_enc, name_enc FROM users WHERE email_idx = ?')
+  const byEmail = bySub ?? await env.DB.prepare(`SELECT ${USER_COLUMNS} FROM users WHERE email_idx = ?`)
     .bind(emailIdx).first<UserRow>()
 
   if (byEmail) {
@@ -83,7 +91,7 @@ export async function upsertUserByGoogle(env: Env, sub: string, email: string, n
   await env.DB.prepare(
     'INSERT INTO users (id, email_idx, email_enc, name_enc, google_sub_idx, created_at, last_login_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
   ).bind(id, emailIdx, await k.encrypt(email), nameEnc, subIdx, t, t).run()
-  return { id, email, name }
+  return { id, email, name, isNew: true, marketing: false }
 }
 
 /** Creates a session and returns the Set-Cookie header for it. */
@@ -100,7 +108,7 @@ export async function currentUser(env: Env, request: Request): Promise<PublicUse
   if (!token || token.length > 100) return null
   const tokenHash = await sha256(token)
   const row = await env.DB.prepare(
-    `SELECT u.id, u.email_enc, u.name_enc, s.last_seen_at FROM sessions s
+    `SELECT u.id, u.email_enc, u.name_enc, u.marketing_opt_in, s.last_seen_at FROM sessions s
      JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?`,
   ).bind(tokenHash, now()).first<UserRow & { last_seen_at: number }>()
   if (!row) return null
@@ -130,6 +138,19 @@ export async function rateLimit(env: Env, key: string, limit: number, windowSeco
      RETURNING count`,
   ).bind(key, t, windowSeconds).first<{ count: number }>()
   if (row && row.count > limit) throw new HttpError(429, 'rate_limited')
+}
+
+/** The exact sentence shown next to the marketing checkbox, kept with each consent record. */
+export const MARKETING_WORDING = 'Email me about new editions and stories from 25.four.'
+
+/** Records a customer's marketing choice and keeps a dated record of the change. */
+export async function setMarketing(env: Env, userId: string, optIn: boolean, source: string): Promise<void> {
+  const t = now()
+  await env.DB.batch([
+    env.DB.prepare('UPDATE users SET marketing_opt_in = ? WHERE id = ?').bind(optIn ? 1 : 0, userId),
+    env.DB.prepare('INSERT INTO marketing_consents (user_id, opted_in, source, wording, created_at) VALUES (?, ?, ?, ?, ?)')
+      .bind(userId, optIn ? 1 : 0, source, MARKETING_WORDING, t),
+  ])
 }
 
 /** Daily clean-up of expired rows. */

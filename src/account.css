@@ -62,3 +62,8 @@
 
 /* Bag page (placeholder until checkout). */
 .bag .btn-primary { width: auto; padding: 0 28px; text-decoration: none; color: #fff; }
+
+/* Marketing opt-in on the account page: a plain checkbox, never pre-ticked. */
+.account-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--heading); cursor: pointer; }
+.account-check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand-text); cursor: pointer; }
+.account .account-check + p.account-fine { margin: 10px 0 0; }

@@ -7,7 +7,7 @@ const API = (import.meta.env.VITE_API_ORIGIN as string | undefined) ?? 'https://
 const root = document.getElementById('account') as HTMLElement
 const heading = document.querySelector('.account h1') as HTMLElement
 
-interface User { email: string; name: string | null }
+interface User { email: string; name: string | null; marketing?: boolean }
 
 const MESSAGES: Record<string, string> = {
   invalid_email: 'Please enter a valid email address.',
@@ -133,9 +133,31 @@ function showAccount(user: User): void {
     </dl>
     <h2>Orders</h2>
     <p>You haven't placed any orders yet. When you do, you'll be able to follow them here.</p>
+    <h2>Emails from us</h2>
+    <p>We email you about your account and orders. News is optional:</p>
+    <label class="account-check">
+      <input type="checkbox" id="marketing" ${user.marketing ? 'checked' : ''} />
+      <span>Email me about new editions and stories from 25.four.</span>
+    </label>
+    <p class="account-fine" id="marketing-status" aria-live="polite">Occasional emails. You can stop them here or with the link in any of them.</p>
     <h2>Help</h2>
     <p>Questions about an order, a return or your data? Write to <a href="mailto:support@25four.com">support@25four.com</a>.</p>
     <p><button class="btn-secondary" type="button" id="sign-out">Sign out</button></p>`
+  const marketing = document.getElementById('marketing') as HTMLInputElement
+  const status = document.getElementById('marketing-status') as HTMLElement
+  marketing.addEventListener('change', async () => {
+    const optIn = marketing.checked
+    marketing.disabled = true
+    try {
+      await api('/me/marketing', { optIn })
+      status.textContent = optIn ? 'Done. We will email you about new editions.' : 'Done. We will not send you news emails.'
+    } catch (e) {
+      marketing.checked = !optIn
+      status.textContent = message((e as Error).message)
+    } finally {
+      marketing.disabled = false
+    }
+  })
   document.getElementById('sign-out')?.addEventListener('click', async () => {
     try {
       await api('/auth/logout', {})
