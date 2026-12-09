@@ -104,6 +104,13 @@ const chapters = [
   { label: 'VIBE', title: null, body: kamanEditions[0].body },
 ]
 
+// Header icons: Phosphor Light (MIT), same as the policy pages.
+const USER_PATH = 'M229.19,213c-15.81-27.32-40.63-46.49-69.47-54.62a70,70,0,1,0-63.44,0C67.44,166.5,42.62,185.67,26.81,213a6,6,0,1,0,10.38,6C56.4,185.81,90.34,166,128,166s71.6,19.81,90.81,53a6,6,0,1,0,10.38-6ZM70,96a58,58,0,1,1,58,58A58.07,58.07,0,0,1,70,96Z'
+const BAG_PATH = 'M234.47,70.73A14.09,14.09,0,0,0,223.92,66H174V64a46,46,0,0,0-92,0v2H32.08a14,14,0,0,0-14,15.64l14.25,120a14.06,14.06,0,0,0,14,12.36H209.67a14.06,14.06,0,0,0,14-12.36l14.25-120A14,14,0,0,0,234.47,70.73ZM94,64a34,34,0,0,1,68,0v2H94ZM211.73,200.23a2,2,0,0,1-2.06,1.77H46.33a2,2,0,0,1-2.06-1.77L30,80.23a1.92,1.92,0,0,1,.49-1.53,2.07,2.07,0,0,1,1.58-.7H223.92a2.07,2.07,0,0,1,1.58.7,1.92,1.92,0,0,1,.49,1.53Z'
+function HeaderIcon({ d }: { d: string }) {
+  return <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d={d} /></svg>
+}
+
 function Wordmark({ onHome }: { onHome?: () => void }) {
   return <a className="wordmark" href="#home" onClick={(event) => { if (onHome) { event.preventDefault(); onHome() } }} aria-label="25.four home"><i className="wordmark-symbol" aria-hidden="true"><img src={`${assetBase}studio-mark.svg`} alt="" /></i><span>25.<b>four</b></span></a>
 }
@@ -513,7 +520,7 @@ function App() {
       <main>
         <section className="experience" id="home" ref={story} data-guided={modelReady} aria-label={`Kaman, the ${selectedEdition.name} edition`}>
           <div className="experience-sticky" data-chapter={activeChapter + 1} data-returning={returningToMaking} data-presentation={entrance.toFixed(4)} data-view={entrance >= 0.99 ? 'story' : 'opening'} data-complete={complete} data-centered={centered} data-lit={lightOn} data-editions={showLampControls} data-identity-visible={showEditionIdentity} data-map-visible={showEditionMap} style={{ '--entrance': entrance } as CSSProperties}>
-            <header className="site-header"><Wordmark onHome={restartPresentation} /><a className="header-link" href="#details">Shop now <ArrowUpRight size={18} /></a></header>
+            <header className="site-header"><Wordmark onHome={restartPresentation} /><div className="header-actions"><a className="header-link" href="#details">Shop now <ArrowUpRight size={18} /></a><a className="header-icon" href="/account/" aria-label="Your account"><HeaderIcon d={USER_PATH} /></a><a className="header-icon" href="/bag/" aria-label="Bag"><HeaderIcon d={BAG_PATH} /></a></div></header>
             <section className="landing" aria-labelledby="product-title" inert={entrance > 0.6} style={{ visibility: entrance < 1 ? 'visible' : 'hidden' }}>
               <HeroArtwork ready={modelReady} color={selectedEdition.color} />
               <div className="hero-type" style={{ opacity: heroOpacity }}>
