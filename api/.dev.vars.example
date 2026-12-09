@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local development (that file is git-ignored).
+# Generate keys with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+DATA_KEY=
+INDEX_KEY=
+GOOGLE_CLIENT_SECRET=
+# Leave empty locally: sign-in codes are then printed in the terminal instead of emailed.
+RESEND_API_KEY=
+DEV_MODE=1
+SITE_ORIGIN=http://localhost:5173
+API_ORIGIN=http://localhost:8787

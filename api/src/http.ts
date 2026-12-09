@@ -1,0 +1,110 @@
+// Environment, responses, cookies and CORS for the API.
+
+export interface Env {
+  DB: D1Database
+  SITE_ORIGIN: string
+  API_ORIGIN: string
+  GOOGLE_CLIENT_ID: string
+  MAIL_FROM: string
+  // Secrets
+  GOOGLE_CLIENT_SECRET?: string
+  RESEND_API_KEY?: string
+  DATA_KEY: string
+  INDEX_KEY: string
+  /** "1" only in local development: allows http origins and prints sign-in codes. */
+  DEV_MODE?: string
+}
+
+export const SESSION_COOKIE = '__Host-25four_session'
+export const OAUTH_COOKIE = '__Host-25four_oauth'
+
+export class HttpError extends Error {
+  readonly status: number
+  readonly code: string
+  constructor(status: number, code: string, message?: string) {
+    super(message ?? code)
+    this.status = status
+    this.code = code
+  }
+}
+
+export function json(body: unknown, init: ResponseInit = {}): Response {
+  const headers = new Headers(init.headers)
+  headers.set('Content-Type', 'application/json; charset=utf-8')
+  headers.set('Cache-Control', 'no-store')
+  return new Response(JSON.stringify(body), { ...init, headers })
+}
+
+export function redirect(location: string, cookies: string[] = []): Response {
+  const headers = new Headers({ Location: location, 'Cache-Control': 'no-store' })
+  for (const cookie of cookies) headers.append('Set-Cookie', cookie)
+  return new Response(null, { status: 302, headers })
+}
+
+export function readCookie(request: Request, name: string): string | null {
+  const header = request.headers.get('Cookie')
+  if (!header) return null
+  for (const part of header.split(';')) {
+    const index = part.indexOf('=')
+    if (index === -1) continue
+    if (part.slice(0, index).trim() === name) return part.slice(index + 1).trim()
+  }
+  return null
+}
+
+/**
+ * Host-only, HttpOnly, Secure cookie. The `__Host-` prefix makes browsers
+ * refuse it unless it is Secure, has Path=/ and no Domain, so no other
+ * subdomain can set or overwrite it.
+ */
+export function cookie(name: string, value: string, maxAgeSeconds: number): string {
+  return `${name}=${value}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Lax`
+}
+
+export function clearCookie(name: string): string {
+  return cookie(name, '', 0)
+}
+
+export function corsHeaders(env: Env, request: Request): Headers {
+  const headers = new Headers()
+  const origin = request.headers.get('Origin')
+  if (origin && origin === env.SITE_ORIGIN) {
+    headers.set('Access-Control-Allow-Origin', origin)
+    headers.set('Access-Control-Allow-Credentials', 'true')
+    headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    headers.set('Access-Control-Allow-Headers', 'Content-Type')
+    headers.set('Access-Control-Max-Age', '600')
+    headers.set('Vary', 'Origin')
+  }
+  return headers
+}
+
+/**
+ * State-changing requests must come from our own site and carry JSON.
+ * Together with SameSite cookies this blocks cross-site request forgery:
+ * a plain HTML form on another site cannot send application/json.
+ */
+export function assertSameSitePost(env: Env, request: Request): void {
+  const origin = request.headers.get('Origin')
+  if (origin !== env.SITE_ORIGIN) throw new HttpError(403, 'bad_origin')
+  const type = request.headers.get('Content-Type') ?? ''
+  if (!type.toLowerCase().startsWith('application/json')) throw new HttpError(415, 'json_required')
+}
+
+export async function readJson<T>(request: Request): Promise<T> {
+  const text = await request.text()
+  if (text.length > 4096) throw new HttpError(413, 'too_large')
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    throw new HttpError(400, 'bad_json')
+  }
+}
+
+export function clientIp(request: Request): string {
+  return request.headers.get('CF-Connecting-IP') ?? 'unknown'
+}
+
+export function now(): number {
+  return Math.floor(Date.now() / 1000)
+}
