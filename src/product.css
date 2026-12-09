@@ -112,6 +112,9 @@
 .site-footer > span { font-size: 12px; line-height: 1.4; color: var(--muted); margin-left: auto; min-width: 0; }
 .site-footer > a:last-child { display: grid; place-items: center; width: 44px; height: 44px; margin-left: 32px; }
 .site-footer .wordmark { transform: scale(.8); transform-origin: left center; }
+.footer-legal { display: flex; gap: 20px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.footer-legal a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-legal a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .skip-link { position: fixed; top: -80px; left: 20px; z-index: 110; background: var(--ink); color: white; padding: 10px 20px; }
 .skip-link:focus { top: 12px; }
 @media (min-width: 1600px) {
@@ -162,6 +165,9 @@
   .details-content dl > div { font-size: 15px; }
   .site-footer { padding: 26px 7%; gap: 10px; }
   .site-footer > span { font-size: 11px; max-width: 132px; }
+  .site-footer { flex-wrap: wrap; }
+  .footer-legal { order: 4; width: 100%; gap: 20px; font-size: 11px; margin-top: -12px; }
+  .footer-legal a { min-height: 32px; }
   .site-footer > a:last-child { margin-left: 5px; }
 }
 @media (max-width: 370px) {

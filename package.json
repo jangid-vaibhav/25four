@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node scripts/prepare-lamp.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/prepare-lamp.mjs",
+    "prebuild": "node scripts/check-legal.mjs && node scripts/prepare-lamp.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

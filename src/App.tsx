@@ -552,7 +552,7 @@ function App() {
           </div>
         </section>
       </main>
-      <footer className="site-footer"><Wordmark onHome={restartPresentation} /><span>LAMP / KAMAN {selectedEdition.name.toUpperCase()}</span><a href="#home" onClick={(event) => { event.preventDefault(); restartPresentation() }} aria-label="Back to top" title="Back to top"><ArrowUp size={21} /></a></footer>
+      <footer className="site-footer"><Wordmark onHome={restartPresentation} /><nav className="footer-legal" aria-label="Legal"><a href={`${assetBase}privacy/`}>Privacy</a><a href={`${assetBase}terms/`}>Terms</a></nav><span>LAMP / KAMAN {selectedEdition.name.toUpperCase()}</span><a href="#home" onClick={(event) => { event.preventDefault(); restartPresentation() }} aria-label="Back to top" title="Back to top"><ArrowUp size={21} /></a></footer>
     </>
   )
 }

@@ -1,0 +1,80 @@
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/platypi';
+
+:root {
+  --ink: #02144c;
+  --muted: color-mix(in srgb, #02144c 60%, #626a81);
+  --line: color-mix(in srgb, #02144c 16%, #fff);
+  --wash: color-mix(in srgb, #02144c 4%, #fff);
+  --display: 'Unbounded Variable', sans-serif;
+  --serif: 'Platypi Variable', serif;
+  font-family: 'Space Grotesk Variable', sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: #fff;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+::selection { background: var(--ink); color: #fff; }
+
+.legal-header, .legal-main, .legal-footer { width: min(100% - 48px, 760px); margin-inline: auto; }
+.legal-header { display: flex; align-items: center; justify-content: space-between; padding: 40px 0 0; }
+.legal-header nav { display: flex; gap: 24px; font-size: 15px; }
+.legal-header nav a { text-decoration: none; color: var(--muted); }
+.legal-header nav a[aria-current='page'] { color: var(--ink); text-decoration: underline; }
+
+.wordmark { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.wordmark img { width: 56px; height: auto; display: block; }
+.wordmark span { font-size: 22px; font-weight: 300; line-height: 1; }
+.wordmark b { font-weight: 700; }
+
+.legal-main { padding: 72px 0 48px; }
+.legal-main h1 { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1.15; margin: 0 0 12px; }
+.legal-main .updated { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
+.legal-main .lead { font-family: var(--serif); font-weight: 300; font-size: 22px; line-height: 1.5; margin: 0 0 48px; }
+.legal-main h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.3; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
+.legal-main h3 { font-size: 16px; font-weight: 600; margin: 28px 0 8px; }
+.legal-main p, .legal-main ul, .legal-main ol { margin: 0 0 16px; }
+.legal-main ul, .legal-main ol { padding-left: 22px; }
+.legal-main li { margin-bottom: 8px; }
+.legal-main li::marker { color: var(--muted); }
+
+.legal-main .summary { background: var(--wash); border: 1px solid var(--line); padding: 24px 28px; margin: 0 0 16px; }
+.legal-main .summary ul { margin: 0; }
+.legal-main .summary li:last-child { margin-bottom: 0; }
+
+.table-wrap { overflow-x: auto; margin: 0 0 16px; }
+.legal-main table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.legal-main th, .legal-main td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+.legal-main th { font-weight: 600; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.legal-main td:first-child { font-weight: 600; min-width: 150px; }
+
+.legal-main .contact { font-style: normal; border-left: 2px solid var(--ink); padding: 4px 0 4px 20px; margin: 0 0 16px; }
+
+/* Details still to fill in. The build refuses to publish a page that has any. */
+.todo { background: #ffe9a8; color: #5a3d00; padding: 0 4px; border-radius: 2px; font-weight: 600; }
+
+.legal-footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 32px 0 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.legal-footer span { margin-left: auto; }
+
+@media (max-width: 650px) {
+  .legal-header { padding-top: 28px; }
+  .wordmark img { width: 44px; }
+  .wordmark span { font-size: 19px; }
+  .legal-header nav { gap: 16px; font-size: 14px; }
+  .legal-main { padding-top: 48px; }
+  .legal-main h1 { font-size: 32px; }
+  .legal-main .lead { font-size: 19px; }
+  .legal-main h2 { font-size: 22px; margin-top: 44px; }
+  .legal-main .summary { padding: 20px; }
+  .legal-footer span { margin-left: 0; width: 100%; }
+}
