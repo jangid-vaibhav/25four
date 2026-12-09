@@ -2,7 +2,7 @@
 // a state value and a nonce, asking only for openid, email and profile.
 
 import { fromBase64Url, randomToken, safeEqual, toBase64Url } from './crypto'
-import { HttpError, OAUTH_COOKIE, clearCookie, cookie, now, readCookie, redirect, type Env } from './http'
+import { OAUTH_COOKIE, clearCookie, cookie, now, readCookie, redirect, type Env } from './http'
 import { createSession, normaliseEmail, upsertUserByGoogle } from './store'
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
@@ -66,7 +66,7 @@ export async function finishGoogle(env: Env, request: Request): Promise<Response
   const [, verifier, nonce, returnEncoded] = pending
   const returnTo = safeReturnPath(new TextDecoder().decode(fromBase64Url(returnEncoded)))
 
-  if (!env.GOOGLE_CLIENT_SECRET) throw new HttpError(503, 'google_not_configured')
+  if (!env.GOOGLE_CLIENT_SECRET) return fail('google_not_configured')
   const tokenResponse = await fetch(TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

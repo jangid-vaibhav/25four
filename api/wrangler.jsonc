@@ -10,12 +10,13 @@
     {
       "binding": "DB",
       "database_name": "25four",
-      // Filled in when the database is created: wrangler d1 create 25four
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Created 9 Dec 2026 (region: Asia-Pacific).
+      "database_id": "fcbfbec4-01fa-44bd-8c03-f3d3b1759a76",
       "migrations_dir": "migrations"
     }
   ],
   // Clears expired sign-in codes, sessions and rate-limit rows once a day.
+  // Needs a workers.dev subdomain on the account before Cloudflare accepts it.
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     "SITE_ORIGIN": "https://25four.com",

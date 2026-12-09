@@ -21,6 +21,8 @@ const MESSAGES: Record<string, string> = {
   google_token: 'We could not complete Google sign-in. Please try again.',
   google_claims: 'Your Google account needs a verified email address to sign in.',
   email_failed: 'We could not send the email just now. Please try again in a minute.',
+  email_not_configured: 'Email sign-in is not switched on yet. Please use Google for now.',
+  google_not_configured: 'Google sign-in is not switched on yet. Please try again later.',
   network: 'We could not reach 25.four. Check your connection and try again.',
 }
 const message = (code: string) => MESSAGES[code] ?? 'Something went wrong. Please try again.'
