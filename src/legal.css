@@ -35,7 +35,7 @@ a:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 html { scroll-padding-top: 88px; }
 
 /* Sticky frosted bar, after Apple's policy pages: translucent white with a
-   blur behind it, and a hairline that appears once the page scrolls. */
+   blur behind it and no dividing line. */
 .legal-header {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 32px;
@@ -43,10 +43,7 @@ html { scroll-padding-top: 88px; }
   background: rgb(255 255 255 / .72);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: 0 1px 0 transparent;
-  transition: box-shadow .2s;
 }
-.legal-header.is-stuck { box-shadow: 0 1px 0 rgb(0 0 0 / .08); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .legal-header { background: rgb(255 255 255 / .96); }
 }
@@ -60,13 +57,13 @@ html { scroll-padding-top: 88px; }
 .wordmark span { font-size: 20px; font-weight: 300; line-height: 1; }
 .wordmark b { font-weight: 700; }
 
-.legal-main { padding: 56px 0 48px; }
+.legal-main { padding: 56px 0 48px; font-family: var(--serif); font-size: 18px; line-height: 1.65; }
 .legal-main h1, .legal-main h2, .legal-main h3, .legal-main strong, .legal-main td:first-child { color: var(--heading); }
 .legal-main h1 { font-family: var(--display); font-weight: 500; font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 12px; }
-.legal-main .updated { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
-.legal-main .lead { color: var(--heading); font-family: var(--serif); font-weight: 300; font-size: 22px; line-height: 1.5; margin: 0 0 48px; }
-.legal-main h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.3; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid var(--line); }
-.legal-main h3 { font-size: 16px; font-weight: 600; margin: 28px 0 8px; }
+.legal-main .updated { font-family: var(--display); color: var(--muted); font-size: 14px; margin: 0 0 40px; }
+.legal-main .lead { color: var(--heading); font-family: var(--serif); font-weight: 300; font-size: 24px; line-height: 1.5; margin: 0 0 48px; }
+.legal-main h2 { font-family: var(--display); font-weight: 500; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; margin: 72px 0 14px; }
+.legal-main h3 { font-family: var(--display); font-size: 17px; font-weight: 600; margin: 32px 0 8px; }
 .legal-main p, .legal-main ul, .legal-main ol { margin: 0 0 16px; }
 .legal-main ul, .legal-main ol { padding-left: 22px; }
 .legal-main li { margin-bottom: 8px; }
@@ -80,13 +77,14 @@ html { scroll-padding-top: 88px; }
 .legal-main .summary li:last-child { margin-bottom: 0; }
 
 .table-wrap { overflow-x: auto; margin: 0 0 16px; }
-.legal-main table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.legal-main table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
 .legal-main th, .legal-main td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
-.legal-main th { font-weight: 600; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.legal-main td:first-child { font-weight: 600; min-width: 150px; }
+.legal-main th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.legal-main td:first-child { font-family: var(--display); font-size: 15px; font-weight: 500; min-width: 150px; }
 
 .legal-main .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0 0 48px; }
 .legal-main .facts div { background: #fff; padding: 18px 20px; }
+.legal-main .facts { font-family: var(--display); }
 .legal-main .facts strong { display: block; font-family: var(--display); font-weight: 500; font-size: 22px; letter-spacing: -0.01em; line-height: 1.25; margin-bottom: 6px; }
 .legal-main .facts span { display: block; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .legal-main .contact { font-style: normal; border-left: 3px solid var(--brand); padding: 4px 0 4px 20px; margin: 0 0 16px; }
@@ -108,8 +106,17 @@ html { scroll-padding-top: 88px; }
   .legal-header nav a { padding-block: 8px; }
   .legal-main { padding-top: 36px; }
   .legal-main h1 { font-size: 32px; }
-  .legal-main .lead { font-size: 19px; }
-  .legal-main h2 { font-size: 22px; margin-top: 44px; }
+  .legal-main .lead { font-size: 20px; }
+  .legal-main { font-size: 17px; }
+  .legal-main h2 { font-size: 22px; margin-top: 56px; }
   .legal-main .summary { padding: 20px; }
+  .legal-main table, .legal-main tbody, .legal-main tr, .legal-main td { display: block; width: 100%; }
+  .legal-main thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .legal-main tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .legal-main tr:first-child { border-top: 1px solid var(--line); }
+  .legal-main td { border: 0; padding: 0 0 8px; }
+  .legal-main td:last-child { padding-bottom: 0; }
+  .legal-main td:first-child { font-size: 16px; padding-bottom: 10px; }
+  .legal-main td:not(:first-child)[data-label]::before { content: attr(data-label); display: block; font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
   .legal-footer span { margin-left: 0; width: 100%; }
 }

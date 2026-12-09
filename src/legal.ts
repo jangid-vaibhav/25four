@@ -1,10 +1,11 @@
-// Entry for the policy pages: loads the brand fonts and styles, and shows a
-// hairline under the sticky header once the page has scrolled.
+// Entry for the policy pages: loads the brand fonts and styles.
 import './legal.css'
 
-const header = document.querySelector('.legal-header')
-if (header) {
-  const update = () => header.classList.toggle('is-stuck', window.scrollY > 4)
-  update()
-  window.addEventListener('scroll', update, { passive: true })
+// On phones the tables stack into one block per row. Copy each column's
+// heading onto its cells so the stacked values keep their labels.
+for (const table of document.querySelectorAll('.legal-main table')) {
+  const labels = [...table.querySelectorAll('thead th')].map((th) => th.textContent?.trim() ?? '')
+  for (const row of table.querySelectorAll('tbody tr')) {
+    row.querySelectorAll('td').forEach((td, i) => { if (labels[i]) td.dataset.label = labels[i] })
+  }
 }
