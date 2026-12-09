@@ -31,20 +31,36 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 a:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 ::selection { background: var(--brand); color: #fff; }
 
-.legal-header, .legal-main, .legal-footer { width: min(100% - 48px, 760px); margin-inline: auto; }
-.legal-header { display: flex; align-items: center; justify-content: space-between; padding: 40px 0 0; }
-.legal-header { flex-wrap: wrap; gap: 16px 32px; }
+.legal-main, .legal-footer { width: min(100% - 48px, 760px); margin-inline: auto; }
+html { scroll-padding-top: 88px; }
+
+/* Sticky frosted bar, after Apple's policy pages: translucent white with a
+   blur behind it, and a hairline that appears once the page scrolls. */
+.legal-header {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 32px;
+  min-height: 64px; padding: 0 max(24px, calc((100% - 760px) / 2));
+  background: rgb(255 255 255 / .72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 1px 0 transparent;
+  transition: box-shadow .2s;
+}
+.legal-header.is-stuck { box-shadow: 0 1px 0 rgb(0 0 0 / .08); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .legal-header { background: rgb(255 255 255 / .96); }
+}
 .legal-header nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; }
 .legal-header nav a { text-decoration: none; color: var(--muted); transition: color .15s; }
 .legal-header nav a:hover { color: var(--heading); }
 .legal-header nav a[aria-current='page'] { color: var(--heading); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
 .wordmark { color: var(--heading); display: flex; align-items: center; gap: 14px; text-decoration: none; }
-.wordmark img { width: 56px; height: auto; display: block; }
-.wordmark span { font-size: 22px; font-weight: 300; line-height: 1; }
+.wordmark img { width: 48px; height: auto; display: block; }
+.wordmark span { font-size: 20px; font-weight: 300; line-height: 1; }
 .wordmark b { font-weight: 700; }
 
-.legal-main { padding: 72px 0 48px; }
+.legal-main { padding: 56px 0 48px; }
 .legal-main h1, .legal-main h2, .legal-main h3, .legal-main strong, .legal-main td:first-child { color: var(--heading); }
 .legal-main h1 { font-family: var(--display); font-weight: 500; font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 12px; }
 .legal-main .updated { color: var(--muted); font-size: 14px; margin: 0 0 40px; }
@@ -82,11 +98,15 @@ a:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 .legal-footer span { margin-left: auto; }
 
 @media (max-width: 650px) {
-  .legal-header { padding-top: 28px; }
-  .wordmark img { width: 44px; }
-  .wordmark span { font-size: 19px; }
-  .legal-header nav { width: 100%; gap: 6px 18px; font-size: 14px; }
-  .legal-main { padding-top: 48px; }
+  html { scroll-padding-top: 108px; }
+  .legal-header { padding-block: 12px 4px; gap: 6px 32px; }
+  .wordmark img { width: 40px; }
+  .wordmark span { font-size: 18px; }
+  .legal-header nav { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; font-size: 14px; white-space: nowrap; }
+  .legal-header nav::-webkit-scrollbar { display: none; }
+  .legal-header .nav-long { display: none; }
+  .legal-header nav a { padding-block: 8px; }
+  .legal-main { padding-top: 36px; }
   .legal-main h1 { font-size: 32px; }
   .legal-main .lead { font-size: 19px; }
   .legal-main h2 { font-size: 22px; margin-top: 44px; }
