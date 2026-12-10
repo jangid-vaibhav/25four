@@ -94,7 +94,7 @@ function render(): void {
         <dl>
           <div><dt>Subtotal</dt><dd>${formatRupees(bag.subtotal)}</dd></div>
           <div><dt>Delivery</dt><dd>${bag.shipping ? formatRupees(bag.shipping) : 'Free'}</dd></div>
-          <div class="order-summary-total"><dt>Total <small>incl. GST</small></dt><dd>${formatRupees(bag.total)}</dd></div>
+          <div class="order-summary-total"><dt>Total <small>incl. all taxes</small></dt><dd>${formatRupees(bag.total)}</dd></div>
         </dl>
         <a class="link-button" href="/bag/">Edit bag</a>
       </aside>

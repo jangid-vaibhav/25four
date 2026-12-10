@@ -149,7 +149,7 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
     `<tr><td colspan="2" class="line" style="border-top:1px solid #e3e3e6;height:8px;line-height:8px;font-size:0">&nbsp;</td></tr>` +
     row('Subtotal', rupees(order.subtotal)) +
     row('Shipping', order.shipping ? rupees(order.shipping) : 'Free') +
-    row('Total (incl. GST)', rupees(order.total), true) +
+    row('Total (incl. all taxes)', rupees(order.total), true) +
     `</table></td></tr>`
   const body = [
     heading('Thank you for your order'),
@@ -171,7 +171,7 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
       ...order.items.map((item) => `${item.product} · ${item.edition}${item.qty > 1 ? ` × ${item.qty}` : ''}: ${rupees(item.price * item.qty)}`),
       `Subtotal: ${rupees(order.subtotal)}`,
       `Shipping: ${order.shipping ? rupees(order.shipping) : 'Free'}`,
-      `Total (incl. GST): ${rupees(order.total)}`,
+      `Total (incl. all taxes): ${rupees(order.total)}`,
       '',
       `View your order and invoice: ${order.link}`,
       '',

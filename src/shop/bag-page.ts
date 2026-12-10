@@ -40,7 +40,7 @@ function render(): void {
         <dl>
           <div><dt>Subtotal</dt><dd>${formatRupees(subtotal)}</dd></div>
           <div><dt>Delivery</dt><dd>${shipping ? formatRupees(shipping) : 'Free'}</dd></div>
-          <div class="order-summary-total"><dt>Total <small>incl. GST</small></dt><dd>${formatRupees(total)}</dd></div>
+          <div class="order-summary-total"><dt>Total <small>incl. all taxes</small></dt><dd>${formatRupees(total)}</dd></div>
         </dl>
         <a class="btn-primary" href="/checkout/">Check out</a>
         <p class="account-fine">Taxes included. Delivery dates are shown at checkout.</p>

@@ -43,7 +43,7 @@ function itemsTable(o: Order): string {
   <dl>
     <div><dt>Subtotal</dt><dd>${formatRupees(o.subtotal)}</dd></div>
     <div><dt>Delivery</dt><dd>${o.shipping ? formatRupees(o.shipping) : 'Free'}</dd></div>
-    <div class="order-summary-total"><dt>Total <small>incl. GST</small></dt><dd>${formatRupees(o.total)}</dd></div>
+    <div class="order-summary-total"><dt>Total <small>incl. all taxes</small></dt><dd>${formatRupees(o.total)}</dd></div>
   </dl>`
 }
 

@@ -24,7 +24,7 @@ function render(): void {
     <div class="product-info">
       <p class="product-eyebrow">Table lamp</p>
       <h1>${escapeHtml(product.name)} <span>${escapeHtml(edition.name)}</span></h1>
-      <p class="product-price">${priceHtml(edition)} <small>incl. GST</small></p>${onOffer(edition) && OFFER_LABEL ? `<p class="product-offer">${OFFER_LABEL} · save ${formatRupees(edition.mrp - edition.price)}</p>` : ''}
+      <p class="product-price">${priceHtml(edition)} <small>incl. all taxes</small></p>${onOffer(edition) && OFFER_LABEL ? `<p class="product-offer">${OFFER_LABEL} · save ${formatRupees(edition.mrp - edition.price)}</p>` : ''}
       <p class="product-summary">${escapeHtml(product.summary)}</p>
 
       <fieldset class="edition-picker">
