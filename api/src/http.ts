@@ -13,6 +13,9 @@ export interface Env {
   RESEND_MARKETING_KEY?: string
   /** Resend segment that newsletters go to (not secret). */
   RESEND_SEGMENT_ID?: string
+  /** Cloudflare account ID and a read-only analytics token, for the daily usage check. */
+  CF_ACCOUNT_ID?: string
+  CF_ANALYTICS_TOKEN?: string
   DATA_KEY: string
   INDEX_KEY: string
   /** "1" only in local development: allows http origins and prints sign-in codes. */

@@ -151,3 +151,14 @@ export function welcomeIfNew(env: Env, ctx: ExecutionContext, user: { email: str
   if (!user.isNew) return
   ctx.waitUntil(sendEmail(env, user.email, welcomeEmail(env, user.name)).catch((error) => console.error('Welcome email failed', error)))
 }
+
+/** A short notice for the 25.four team (not customers), e.g. the usage alert. */
+export function teamNoticeEmail(env: Env, subject: string, lines: string[]): Email {
+  const body = [heading(escapeHtml(subject)), ...lines.map((line, i) => paragraph(escapeHtml(line), i === lines.length - 1 ? 0 : 16))].join('\n')
+  return {
+    subject,
+    preview: lines[0] ?? subject,
+    html: layout(env, lines[0] ?? subject, body, 'Sent automatically by the 25.four sign-in service.'),
+    text: [subject, '', ...lines].join('\n'),
+  }
+}

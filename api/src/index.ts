@@ -9,6 +9,7 @@
 //   POST /auth/logout                              -> ends the session
 //   POST /me/marketing            { optIn }        -> marketing emails on or off
 
+import { checkUsage } from './usage'
 import { startEmailSignIn, verifyEmailSignIn } from './email'
 import { finishGoogle, startGoogle } from './google'
 import { HttpError, SESSION_COOKIE, assertSameSitePost, clearCookie, corsHeaders, json, type Env } from './http'
@@ -74,5 +75,6 @@ export default {
   async scheduled(_controller, env): Promise<void> {
     await purgeExpired(env)
     await reconcileUnsubscribes(env)
+    await checkUsage(env).catch((error) => console.error('Usage check failed', error))
   },
 } satisfies ExportedHandler<Env>
