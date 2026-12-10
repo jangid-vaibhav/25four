@@ -105,7 +105,7 @@ export function welcomeEmail(env: Env, name: string | null): Email {
     paragraph('Thank you for creating an account. We make lamps in Jaipur, each edition inspired by a craft of Rajasthan.'),
     paragraph('Your account is where you can follow your orders, arrange a return and find your warranty.'),
     button(account, 'Go to your account'),
-    paragraph(`Questions about anything? Reply to this email or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
+    paragraph(`Questions about anything? Just reply to this email. It reaches our support team at <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
   ].join('\n')
   return {
     subject: 'Welcome to 25.four',
@@ -119,7 +119,7 @@ export function welcomeEmail(env: Env, name: string | null): Email {
       'Your account is where you can follow your orders, arrange a return and find your warranty:',
       account,
       '',
-      'Questions about anything? Reply to this email or write to support@25four.com.',
+      'Questions about anything? Just reply to this email. It reaches our support team at support@25four.com.',
       '',
       `25.four · ${BUSINESS_ADDRESS}`,
     ].join('\n'),
@@ -138,7 +138,15 @@ export async function sendEmail(env: Env, to: string, email: Email): Promise<voi
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: email.subject, html: email.html, text: email.text }),
+    body: JSON.stringify({
+      from: env.MAIL_FROM,
+      to: [to],
+      // Replies to automatic emails reach a person at support@, not the sending address.
+      ...(env.MAIL_REPLY_TO ? { reply_to: env.MAIL_REPLY_TO } : {}),
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+    }),
   })
   if (!response.ok) {
     console.error('Resend error', response.status, await response.text())

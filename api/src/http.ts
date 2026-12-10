@@ -13,6 +13,8 @@ export interface Env {
   RESEND_MARKETING_KEY?: string
   /** Resend segment that newsletters go to (not secret). */
   RESEND_SEGMENT_ID?: string
+  /** Where replies to automatic emails go, e.g. support@25four.com. */
+  MAIL_REPLY_TO?: string
   /** Cloudflare account ID and a read-only analytics token, for the daily usage check. */
   CF_ACCOUNT_ID?: string
   CF_ANALYTICS_TOKEN?: string
