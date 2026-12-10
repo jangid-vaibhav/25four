@@ -4,7 +4,7 @@ import '../nav'
 import '../account.css'
 import './shop.css'
 import { products } from '../../shared/catalogue'
-import { artwork, escapeHtml, formatRupees } from './core'
+import { artwork, escapeHtml, priceHtml } from './core'
 
 const grid = document.getElementById('shop-grid') as HTMLElement
 grid.innerHTML = products.flatMap((product) =>
@@ -13,7 +13,7 @@ grid.innerHTML = products.flatMap((product) =>
       ${artwork(edition)}
       <span class="shop-card-text">
         <span class="shop-card-name">${escapeHtml(product.name)} <b>${escapeHtml(edition.name)}</b></span>
-        <span class="shop-card-price">${formatRupees(edition.price)}</span>
+        <span class="shop-card-price">${priceHtml(edition)}</span>
       </span>
     </a>`),
 ).join('')

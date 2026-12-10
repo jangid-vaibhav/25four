@@ -34,7 +34,9 @@ body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 1080px); }
 .shop-card-text { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
 .shop-card-name { font-family: var(--serif); font-weight: 300; font-size: 21px; line-height: 1.2; }
 .shop-card-name b { font-weight: 500; }
-.shop-card-price { color: var(--text); padding-top: 2px; }
+.shop-card-price { color: var(--text); padding-top: 2px; text-align: right; }
+.mrp { color: var(--muted); font-size: .85em; margin-left: 4px; }
+.product-offer { margin: -14px 0 20px; font-size: 14px; font-weight: 600; color: var(--brand-text); }
 
 /* Product page */
 .product { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; align-items: start; }

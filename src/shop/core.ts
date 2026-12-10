@@ -1,7 +1,7 @@
 // Shared by the shop pages: the bag (kept in this browser), calls to the API,
 // prices from the catalogue and placeholder artwork until product photos exist.
 
-import { MAX_QTY_PER_LINE, findSku, formatRupees, shippingFor, type Edition, type Product } from '../../shared/catalogue'
+import { MAX_QTY_PER_LINE, findSku, formatRupees, onOffer, shippingFor, type Edition, type Product } from '../../shared/catalogue'
 
 export const API = (import.meta.env.VITE_API_ORIGIN as string | undefined) ?? 'https://api.25four.com'
 export { formatRupees }
@@ -154,4 +154,11 @@ export function artwork(edition: Edition, className = ''): string {
 
 export function formatDate(seconds: number): string {
   return new Date(seconds * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+}
+
+/** Selling price, with the MRP struck through when the edition is on offer. */
+export function priceHtml(edition: Edition): string {
+  const now = formatRupees(edition.price)
+  if (!onOffer(edition)) return now
+  return `${now} <del class="mrp"><span class="visually-hidden">MRP </span>${formatRupees(edition.mrp)}</del>`
 }

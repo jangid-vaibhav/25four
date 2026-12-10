@@ -20,6 +20,7 @@
   // Needs a workers.dev subdomain on the account before Cloudflare accepts it.
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
+    "ADMIN_EMAILS": "25four.studio@gmail.com",
     "SITE_ORIGIN": "https://25four.com",
     "API_ORIGIN": "https://api.25four.com",
     "GOOGLE_CLIENT_ID": "955366887563-33dqbavorn4n9t6q0475qqavk0dhdftp.apps.googleusercontent.com",
@@ -32,6 +33,6 @@
   //   CF_ANALYTICS_TOKEN (read-only account analytics, for the daily usage check),
   //   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (Razorpay Dashboard > Account & Settings > API Keys / Webhooks).
   // Not secret, added to "vars" above once known: RAZORPAY_KEY_ID (the public key ID, rzp_test_… or rzp_live_…)
-  // and ADMIN_EMAILS (comma-separated emails that may open 25four.com/admin/).
+  // ADMIN_EMAILS above lists the emails (comma-separated) that may open 25four.com/admin/.
   "observability": { "enabled": true }
 }

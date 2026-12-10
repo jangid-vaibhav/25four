@@ -2,8 +2,8 @@
 // and the Worker (to charge for them). The Worker never trusts a price sent by
 // the browser; it always recalculates the order from this file.
 //
-// PLACEHOLDER PRICES: replace `price` with the real price of each edition,
-// in whole rupees, including GST, before going live.
+// Prices are whole rupees, GST included. `price` is what the customer pays;
+// `mrp` is the maximum retail price, shown struck through while `price` is lower.
 
 export interface Edition {
   /** Stock-keeping unit, used in the bag, orders and the inventory sheet. */
@@ -12,8 +12,10 @@ export interface Edition {
   name: string
   /** Ink colour of the edition, used for swatches and placeholder artwork. */
   color: string
-  /** Whole rupees, GST included. */
+  /** Selling price: whole rupees, GST included. This is what is charged. */
   price: number
+  /** Maximum retail price, GST included. Shown struck through when above `price`. */
+  mrp: number
   /** Shown in the shop. Set false to hide an edition from sale. */
   onSale: boolean
 }
@@ -50,16 +52,24 @@ export const kaman: Product = {
     ['Power supply', '220–240V AC, 50Hz'],
   ],
   editions: [
-    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', price: 4999, onSale: true },
-    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', price: 4999, onSale: true },
-    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', price: 4999, onSale: true },
-    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', price: 4999, onSale: true },
-    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', price: 4999, onSale: true },
-    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', price: 4999, onSale: true },
+    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', price: 1599, mrp: 1999, onSale: true },
   ],
 }
 
 export const products: Product[] = [kaman]
+
+/** Label shown next to a price below the MRP. Set '' to hide it. */
+export const OFFER_LABEL = 'Introductory price'
+
+/** True when an edition is selling below its MRP. */
+export function onOffer(edition: Edition): boolean {
+  return edition.mrp > edition.price
+}
 
 /** Shipping rule, in whole rupees. PLACEHOLDER: free shipping on every order. */
 export const SHIPPING = { flat: 0, freeAbove: 0 }

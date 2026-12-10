@@ -4,7 +4,7 @@ import '../nav'
 import '../account.css'
 import './shop.css'
 import { MAX_QTY_PER_LINE } from '../../shared/catalogue'
-import { artwork, escapeHtml, formatRupees, priceBag, removeFromBag, setQty } from './core'
+import { artwork, escapeHtml, formatRupees, priceBag, priceHtml, removeFromBag, setQty } from './core'
 
 const root = document.getElementById('bag') as HTMLElement
 
@@ -23,7 +23,7 @@ function render(): void {
           <a href="/shop/${l.product.id}/?edition=${l.edition.id}" tabindex="-1" aria-hidden="true">${artwork(l.edition, 'shop-art-thumb')}</a>
           <div class="bag-line-body">
             <p class="bag-line-name"><a href="/shop/${l.product.id}/?edition=${l.edition.id}">${escapeHtml(l.product.name)} <b>${escapeHtml(l.edition.name)}</b></a></p>
-            <p class="bag-line-meta">${formatRupees(l.edition.price)} each</p>
+            <p class="bag-line-meta">${priceHtml(l.edition)} each</p>
             <div class="bag-line-controls">
               <div class="stepper" role="group" aria-label="Quantity of ${escapeHtml(l.edition.name)}">
                 <button type="button" data-step="-1" aria-label="One fewer" ${l.qty <= 1 ? 'disabled' : ''}>−</button>
