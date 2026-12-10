@@ -9,16 +9,15 @@ const BUSINESS_ADDRESS = '54, Vikas Nagar-B, Heerapura, Ajmer Road, Jaipur, Raja
 const SANS = "Mulish,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 const SERIF = "Platypi,ui-serif,'New York',Georgia,'Times New Roman',serif"
 
-const LOGOTYPE = "'Space Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif"
-
 // Dark mode. Apple Mail, iPhone Mail and Outlook for Mac read the media query
 // below and switch to these colours. Gmail ignores it and darkens the email
-// itself; that is why the wordmark is live text (which Gmail lightens) beside
-// a terracotta mark that reads on both light and dark backgrounds.
+// itself, but leaves images alone. The logo (mark and logotype) is one
+// terracotta image, which reads on light and dark backgrounds alike and keeps
+// the real Space Grotesk letters in every inbox.
 const DARK_CSS =
   '@media (prefers-color-scheme:dark){' +
   '.bg{background:#161617!important}' +
-  '.h,.wm,.code{color:#f5f5f7!important}' +
+  '.h,.code{color:#f5f5f7!important}' +
   '.p{color:#d2d2d7!important}' +
   '.muted{color:#98989d!important}' +
   '.line{border-color:#3a3a3c!important}' +
@@ -28,8 +27,7 @@ const DARK_CSS =
 const headStyles = (origin: string) =>
   `<style>@font-face{font-family:'Platypi';font-style:normal;font-weight:300 800;src:url('${origin}/email/fonts/platypi.woff2') format('woff2')}` +
   `@font-face{font-family:'Mulish';font-style:normal;font-weight:200 1000;src:url('${origin}/email/fonts/mulish.woff2') format('woff2')}` +
-  `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;src:url('${origin}/email/fonts/space-grotesk.woff2') format('woff2')}` +
-  `${DARK_CSS}</style>`
+    `${DARK_CSS}</style>`
 
 export interface Email {
   subject: string
@@ -50,8 +48,7 @@ function layout(env: Env, preview: string, body: string, footerNote: string): st
 <table class="bg" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 24px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
 <tr><td style="padding:0 0 40px"><a href="${env.SITE_ORIGIN}/" style="text-decoration:none"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="padding:0 14px 0 0;vertical-align:middle"><img src="${env.SITE_ORIGIN}/email/mark.png" width="44" height="13" alt="" style="display:block;border:0;width:44px;height:13px"></td>
-<td class="wm" style="vertical-align:middle;font-family:${LOGOTYPE};font-size:19px;line-height:1;font-weight:300;color:#1d1d1f;white-space:nowrap">25.<span style="font-weight:700">four</span></td>
+<td><img src="${env.SITE_ORIGIN}/email/lockup.png" width="128" height="15" alt="25.four" style="display:block;border:0;width:128px;height:15px;font-family:${SANS};font-size:16px;color:#cd6349"></td>
 </tr></table></a></td></tr>
 ${body}
 <tr><td style="height:40px;line-height:40px;font-size:0">&nbsp;</td></tr>
