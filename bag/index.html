@@ -12,12 +12,13 @@
     <meta name="robots" content="noindex" />
     <link rel="canonical" href="https://25four.com/bag/" />
     <script>document.documentElement.classList.add('js')</script>
-    <script type="module" src="/src/bag.ts"></script>
+    <script type="module" src="/src/shop/bag-page.ts"></script>
   </head>
   <body>
     <header class="legal-header">
       <a class="wordmark" href="/" aria-label="25.four home"><img src="/brand-mark.svg" alt="" /><span>25.<b>four</b></span></a>
       <nav id="site-menu" class="site-nav" aria-label="Main">
+        <a href="/shop/">Shop</a>
         <a href="/shipping-returns/">Shipping &amp; returns</a>
         <a href="/warranty-care/">Warranty &amp; care</a>
         <a href="/privacy/">Privacy</a>
@@ -31,10 +32,9 @@
       </div>
     </header>
 
-    <main class="legal-main bag">
+    <main class="legal-main shop shop-wide bag">
       <h1>Your bag</h1>
-      <p class="lead">Your bag is empty.</p>
-      <p><a class="btn-primary" href="/">Continue shopping</a></p>
+      <div id="bag"><p class="account-loading">Loading&hellip;</p></div>
     </main>
 
     <footer class="legal-footer">

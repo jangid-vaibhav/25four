@@ -146,7 +146,7 @@ function showAccount(user: User): void {
       <div><dt>Email</dt><dd>${escape(user.email)}</dd></div>
     </dl>
     <h2>Orders</h2>
-    <p>You haven't placed any orders yet. When you do, you'll be able to follow them here.</p>
+    <div id="my-orders"><p class="account-loading">Loading your orders&hellip;</p></div>
     <h2>Emails from us</h2>
     <p>We email you about your account and orders. News is optional:</p>
     <label class="account-check">
@@ -157,6 +157,7 @@ function showAccount(user: User): void {
     <h2>Help</h2>
     <p>Questions about an order, a return or your data? Write to <a href="mailto:support@25four.com">support@25four.com</a>.</p>
     <p><button class="btn-secondary" type="button" id="sign-out">Sign out</button></p>`
+  void showOrders()
   const marketing = document.getElementById('marketing') as HTMLInputElement
   const status = document.getElementById('marketing-status') as HTMLElement
   marketing.addEventListener('change', async () => {
@@ -179,6 +180,25 @@ function showAccount(user: User): void {
       showSignIn()
     }
   })
+}
+
+const ORDER_STATUS: Record<string, string> = { paid: 'Confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' }
+
+/** Orders placed while signed in, or as a guest with the same email. */
+async function showOrders(): Promise<void> {
+  const holder = document.getElementById('my-orders')
+  if (!holder) return
+  try {
+    const { orders } = await api<{ orders: { number: string; status: string; total: number; createdAt: number; items: { edition: string; qty: number }[] }[] }>('/me/orders')
+    holder.innerHTML = orders.length
+      ? `<ul class="account-orders">${orders.map((o) => `<li><a href="/order/?n=${o.number}">
+          <span><b>${o.number}</b> · ${new Date(o.createdAt * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          <span>${o.items.map((i) => `Kaman ${escape(i.edition)}${i.qty > 1 ? ` × ${i.qty}` : ''}`).join(', ')}</span>
+          <span>₹${o.total.toLocaleString('en-IN')} · ${ORDER_STATUS[o.status] ?? o.status}</span></a></li>`).join('')}</ul>`
+      : `<p>You haven't placed any orders yet. <a href="/shop/">Visit the shop</a>.</p>`
+  } catch {
+    holder.innerHTML = '<p>We could not load your orders just now. Please refresh the page.</p>'
+  }
 }
 
 function setBusy(form: HTMLFormElement, busy: boolean): void {

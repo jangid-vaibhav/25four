@@ -1,0 +1,88 @@
+// The product catalogue: one file read by both the website (to show products)
+// and the Worker (to charge for them). The Worker never trusts a price sent by
+// the browser; it always recalculates the order from this file.
+//
+// PLACEHOLDER PRICES: replace `price` with the real price of each edition,
+// in whole rupees, including GST, before going live.
+
+export interface Edition {
+  /** Stock-keeping unit, used in the bag, orders and the inventory sheet. */
+  sku: string
+  id: string
+  name: string
+  /** Ink colour of the edition, used for swatches and placeholder artwork. */
+  color: string
+  /** Whole rupees, GST included. */
+  price: number
+  /** Shown in the shop. Set false to hide an edition from sale. */
+  onSale: boolean
+}
+
+export interface Product {
+  id: string
+  name: string
+  model: string
+  summary: string
+  /** GST rate included in the prices, in percent (for invoices). */
+  gstRate: number
+  /** HSN code for invoices. */
+  hsn: string
+  /** Packed weight in grams and box size in mm, for shipping. */
+  shipping: { weightG: number; lengthMm: number; widthMm: number; heightMm: number }
+  specs: [string, string][]
+  editions: Edition[]
+}
+
+export const kaman: Product = {
+  id: 'kaman',
+  name: 'Kaman',
+  model: '25F-KAM-01',
+  summary: 'A table lamp named after Rajasthani arches: four identical forms around one centre, 3D printed in Jaipur.',
+  gstRate: 18,
+  hsn: '9405',
+  shipping: { weightG: 900, lengthMm: 240, widthMm: 240, heightMm: 200 },
+  specs: [
+    ['Model', '25F-KAM-01'],
+    ['Dimensions', '160 (H) × 200 (W) mm'],
+    ['Material', 'Polylactic Acid (PLA)'],
+    ['Production', '3D printed'],
+    ['Light colour', '3000K / warm white'],
+    ['Power supply', '220–240V AC, 50Hz'],
+  ],
+  editions: [
+    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', price: 4999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', price: 4999, onSale: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', price: 4999, onSale: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', price: 4999, onSale: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', price: 4999, onSale: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', price: 4999, onSale: true },
+  ],
+}
+
+export const products: Product[] = [kaman]
+
+/** Shipping rule, in whole rupees. PLACEHOLDER: free shipping on every order. */
+export const SHIPPING = { flat: 0, freeAbove: 0 }
+
+/** Most of one item a single order can hold. */
+export const MAX_QTY_PER_LINE = 5
+
+export interface CatalogueLine { product: Product; edition: Edition }
+
+export function findSku(sku: string): CatalogueLine | null {
+  for (const product of products) {
+    const edition = product.editions.find((e) => e.sku === sku)
+    if (edition) return { product, edition }
+  }
+  return null
+}
+
+export function shippingFor(subtotal: number): number {
+  if (subtotal <= 0) return 0
+  if (SHIPPING.freeAbove > 0 && subtotal >= SHIPPING.freeAbove) return 0
+  return SHIPPING.flat
+}
+
+export function formatRupees(amount: number): string {
+  return `₹${amount.toLocaleString('en-IN')}`
+}

@@ -20,6 +20,14 @@ export interface Env {
   CF_ANALYTICS_TOKEN?: string
   DATA_KEY: string
   INDEX_KEY: string
+  /** Razorpay: the key ID is public (it goes to the browser); the other two are secrets. */
+  RAZORPAY_KEY_ID?: string
+  RAZORPAY_KEY_SECRET?: string
+  RAZORPAY_WEBHOOK_SECRET?: string
+  /** Local development only: a mock Razorpay API to call instead of the real one. */
+  RAZORPAY_API?: string
+  /** Comma-separated emails allowed into the admin page (signed in as usual). */
+  ADMIN_EMAILS?: string
   /** "1" only in local development: allows http origins and prints sign-in codes. */
   DEV_MODE?: string
 }

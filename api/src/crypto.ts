@@ -42,6 +42,14 @@ export async function sha256(value: string): Promise<string> {
   return toBase64Url(await crypto.subtle.digest('SHA-256', encoder.encode(value)))
 }
 
+/** HMAC-SHA256 of `message` with `secret`, as lowercase hex (the form Razorpay signs with). */
+export async function hmacHex(secret: string, message: string | ArrayBuffer): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const data = typeof message === 'string' ? encoder.encode(message) : message
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, data))
+  return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 /** Constant-time string comparison. */
 export function safeEqual(a: string, b: string): boolean {
   const left = encoder.encode(a)

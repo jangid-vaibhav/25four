@@ -1,3 +1,5 @@
+import { updateBagBadges } from './shop/core'
+
 // Phone menu: the button in the header opens the links as a full-screen list.
 // While it is open the page behind is inert and does not scroll; Escape,
 // a link or widening the window closes it.
@@ -26,3 +28,6 @@ if (header && toggle && menu) {
   })
   phone.addEventListener('change', () => setOpen(false))
 }
+
+// Item count on the bag icon, on every page that has this header.
+updateBagBadges()

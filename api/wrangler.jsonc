@@ -15,7 +15,8 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Clears expired sign-in codes, sessions and rate-limit rows once a day.
+  // Once a day: clears expired sign-in codes, sessions and rate-limit rows, and
+  // settles unpaid orders (marks them paid if Razorpay holds a payment, else expired).
   // Needs a workers.dev subdomain on the account before Cloudflare accepts it.
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
@@ -28,6 +29,9 @@
   },
   // Secrets, set with `wrangler secret put` or in the Cloudflare dashboard, never in this file:
   //   GOOGLE_CLIENT_SECRET, RESEND_API_KEY, DATA_KEY, INDEX_KEY,
-  //   CF_ANALYTICS_TOKEN (read-only account analytics, for the daily usage check)
+  //   CF_ANALYTICS_TOKEN (read-only account analytics, for the daily usage check),
+  //   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (Razorpay Dashboard > Account & Settings > API Keys / Webhooks).
+  // Not secret, added to "vars" above once known: RAZORPAY_KEY_ID (the public key ID, rzp_test_… or rzp_live_…)
+  // and ADMIN_EMAILS (comma-separated emails that may open 25four.com/admin/).
   "observability": { "enabled": true }
 }

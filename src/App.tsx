@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react'
 import EditionMap from './EditionMap'
 import type { KamanEdition } from './EditionMap'
 import { createEditionTheme } from './editionTheme'
+import { updateBagBadges } from './shop/core'
 import './product.css'
 import { archCurlEnd, archCurlStart, architectureDetailOpacity, centralWindowLayout, centralWindowPattern, vectorArchPath, vectorTiltEnd } from './architectureLayout'
 
@@ -162,6 +163,7 @@ function App() {
   const [{ activeChapter, copyReturning }, setChapter] = useState({ activeChapter: 0, copyReturning: false })
   const [returningToMaking, setReturningToMaking] = useState(false)
   const [selectedEdition, setSelectedEdition] = useState(kamanEditions[0])
+  useEffect(() => { updateBagBadges() }, [])
   useLayoutEffect(() => {
     const theme = createEditionTheme(selectedEdition.color)
     const root = document.documentElement
@@ -520,7 +522,7 @@ function App() {
       <main>
         <section className="experience" id="home" ref={story} data-guided={modelReady} aria-label={`Kaman, the ${selectedEdition.name} edition`}>
           <div className="experience-sticky" data-chapter={activeChapter + 1} data-returning={returningToMaking} data-presentation={entrance.toFixed(4)} data-view={entrance >= 0.99 ? 'story' : 'opening'} data-complete={complete} data-centered={centered} data-lit={lightOn} data-editions={showLampControls} data-identity-visible={showEditionIdentity} data-map-visible={showEditionMap} style={{ '--entrance': entrance } as CSSProperties}>
-            <header className="site-header"><Wordmark onHome={restartPresentation} /><div className="header-actions"><a className="header-link" href="#details">Shop now <ArrowUpRight size={18} /></a><a className="header-icon" href="/account/" aria-label="Your account"><HeaderIcon d={USER_PATH} /></a><a className="header-icon" href="/bag/" aria-label="Bag"><HeaderIcon d={BAG_PATH} /></a></div></header>
+            <header className="site-header"><Wordmark onHome={restartPresentation} /><div className="header-actions"><a className="header-link" href={`${assetBase}shop/kaman/?edition=${selectedEdition.id}`}>Shop now <ArrowUpRight size={18} /></a><a className="header-icon" href="/account/" aria-label="Your account"><HeaderIcon d={USER_PATH} /></a><a className="header-icon header-bag" href="/bag/" aria-label="Bag"><HeaderIcon d={BAG_PATH} /></a></div></header>
             <section className="landing" aria-labelledby="product-title" inert={entrance > 0.6} style={{ visibility: entrance < 1 ? 'visible' : 'hidden' }}>
               <HeroArtwork ready={modelReady} color={selectedEdition.color} />
               <div className="hero-type" style={{ opacity: heroOpacity }}>

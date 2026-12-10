@@ -1,0 +1,157 @@
+// Shared by the shop pages: the bag (kept in this browser), calls to the API,
+// prices from the catalogue and placeholder artwork until product photos exist.
+
+import { MAX_QTY_PER_LINE, findSku, formatRupees, shippingFor, type Edition, type Product } from '../../shared/catalogue'
+
+export const API = (import.meta.env.VITE_API_ORIGIN as string | undefined) ?? 'https://api.25four.com'
+export { formatRupees }
+
+// ---------- bag ----------
+
+const BAG_KEY = '25four.bag'
+export interface BagLine { sku: string; qty: number }
+export interface PricedLine extends BagLine { product: Product; edition: Edition; lineTotal: number }
+
+export function readBag(): BagLine[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(BAG_KEY) ?? '[]') as BagLine[]
+    const lines: BagLine[] = []
+    for (const line of Array.isArray(raw) ? raw : []) {
+      const found = typeof line?.sku === 'string' ? findSku(line.sku) : null
+      const qty = Math.min(MAX_QTY_PER_LINE, Math.max(1, Math.floor(Number(line?.qty) || 0)))
+      if (found?.edition.onSale && !lines.some((l) => l.sku === line.sku)) lines.push({ sku: line.sku, qty })
+    }
+    return lines
+  } catch {
+    return []
+  }
+}
+
+function writeBag(lines: BagLine[]): void {
+  try { localStorage.setItem(BAG_KEY, JSON.stringify(lines)) } catch { /* private mode: the bag lasts for this page only */ }
+  updateBagBadges()
+  window.dispatchEvent(new CustomEvent('bag:change'))
+}
+
+/** Adds to the bag and returns the quantity now in it (capped at the per-order limit). */
+export function addToBag(sku: string, qty: number): number {
+  const lines = readBag()
+  const line = lines.find((l) => l.sku === sku)
+  if (line) line.qty = Math.min(MAX_QTY_PER_LINE, line.qty + qty)
+  else lines.push({ sku, qty: Math.min(MAX_QTY_PER_LINE, qty) })
+  writeBag(lines)
+  return lines.find((l) => l.sku === sku)?.qty ?? 0
+}
+
+export function setQty(sku: string, qty: number): void {
+  writeBag(readBag().map((l) => (l.sku === sku ? { ...l, qty: Math.min(MAX_QTY_PER_LINE, Math.max(1, qty)) } : l)))
+}
+
+export function removeFromBag(sku: string): void {
+  writeBag(readBag().filter((l) => l.sku !== sku))
+}
+
+export function clearBag(): void {
+  writeBag([])
+}
+
+export function bagCount(): number {
+  return readBag().reduce((sum, l) => sum + l.qty, 0)
+}
+
+export function priceBag(lines = readBag()) {
+  const priced: PricedLine[] = []
+  for (const line of lines) {
+    const found = findSku(line.sku)
+    if (found) priced.push({ ...line, product: found.product, edition: found.edition, lineTotal: found.edition.price * line.qty })
+  }
+  const subtotal = priced.reduce((sum, l) => sum + l.lineTotal, 0)
+  const shipping = shippingFor(subtotal)
+  return { lines: priced, subtotal, shipping, total: subtotal + shipping }
+}
+
+/** Shows the number of items on every bag icon in the header. */
+export function updateBagBadges(): void {
+  const count = bagCount()
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.header-bag')) {
+    let badge = link.querySelector<HTMLElement>('.bag-count')
+    if (!badge) {
+      badge = document.createElement('span')
+      badge.className = 'bag-count'
+      badge.setAttribute('aria-hidden', 'true')
+      link.append(badge)
+    }
+    badge.textContent = count > 9 ? '9+' : String(count)
+    badge.hidden = count === 0
+    link.setAttribute('aria-label', count ? `Bag, ${count} item${count === 1 ? '' : 's'}` : 'Bag')
+  }
+}
+
+window.addEventListener('storage', (event) => {
+  if (event.key === BAG_KEY) {
+    updateBagBadges()
+    window.dispatchEvent(new CustomEvent('bag:change'))
+  }
+})
+
+// ---------- API ----------
+
+const MESSAGES: Record<string, string> = {
+  empty_bag: 'Your bag is empty.',
+  unavailable_item: 'Something in your bag is no longer available. Please check your bag.',
+  quantity_limit: `You can order up to ${MAX_QTY_PER_LINE} of each edition.`,
+  invalid_email: 'Please enter a valid email address.',
+  invalid_phone: 'Please enter a 10-digit Indian mobile number.',
+  invalid_pin: 'Please enter a 6-digit PIN code.',
+  invalid_gstin: 'That GSTIN does not look right. Please check it, or leave it empty.',
+  missing_name: 'Please enter the name for delivery.',
+  missing_line1: 'Please enter your house or flat and street.',
+  missing_city: 'Please enter your city.',
+  missing_state: 'Please choose your state.',
+  payments_not_configured: 'Payments are not switched on yet. Please try again soon.',
+  payment_provider_error: 'We could not reach the payment service. Please try again.',
+  payment_not_verified: 'We could not confirm that payment. If money was taken, it will be refunded automatically.',
+  payment_mismatch: 'That payment did not match your order. If money was taken, it will be refunded.',
+  rate_limited: 'Too many tries from this connection. Please wait a while and try again.',
+  order_not_found: 'We could not find that order. Please use the link in your confirmation email.',
+  signed_out: 'Please sign in.',
+  not_admin: 'This account cannot open the admin page.',
+  network: 'We could not reach 25.four. Check your connection and try again.',
+}
+export const errorMessage = (code: string) => MESSAGES[code] ?? 'Something went wrong. Please try again.'
+
+export class ApiError extends Error {
+  readonly status: number
+  constructor(code: string, status: number) { super(code); this.status = status }
+}
+
+export async function api<T>(path: string, body?: unknown): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`${API}${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      credentials: 'include',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError('network', 0)
+  }
+  const data = (await response.json().catch(() => ({}))) as T & { error?: string }
+  if (!response.ok) throw new ApiError(data.error ?? 'server_error', response.status)
+  return data
+}
+
+// ---------- display ----------
+
+export const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+
+/** Placeholder artwork: the Kaman arches in the edition's ink on a pale wash. Replaced by photos later. */
+export function artwork(edition: Edition, className = ''): string {
+  return `<div class="shop-art ${className}" style="--ink:${edition.color}" role="img" aria-label="Kaman, ${escapeHtml(edition.name)} edition"><span></span></div>`
+}
+
+export function formatDate(seconds: number): string {
+  return new Date(seconds * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+}

@@ -123,6 +123,65 @@ export function welcomeEmail(env: Env, name: string | null): Email {
   }
 }
 
+export interface ConfirmationDetails {
+  number: string
+  name: string
+  items: { product: string; edition: string; qty: number; price: number }[]
+  subtotal: number
+  shipping: number
+  total: number
+  link: string
+}
+
+const rupees = (amount: number) => `₹${amount.toLocaleString('en-IN')}`
+
+export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Email {
+  const firstName = order.name.trim().split(/\s+/)[0]
+  const preview = `Order ${order.number} · ${rupees(order.total)}. We'll email you when it ships.`
+  const row = (label: string, value: string, strong = false) =>
+    `<tr><td class="p" style="font-family:${SANS};font-size:15px;line-height:1.5;color:#424245;padding:6px 0;${strong ? 'font-weight:700;color:#1d1d1f' : ''}">${label}</td>` +
+    `<td class="p" align="right" style="font-family:${SANS};font-size:15px;line-height:1.5;color:#424245;padding:6px 0;white-space:nowrap;${strong ? 'font-weight:700;color:#1d1d1f' : ''}">${value}</td></tr>`
+  const lines = order.items.map((item) =>
+    row(`${escapeHtml(item.product)} · ${escapeHtml(item.edition)}${item.qty > 1 ? ` × ${item.qty}` : ''}`, rupees(item.price * item.qty)))
+  const summary =
+    `<tr><td style="padding:0 0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">` +
+    lines.join('') +
+    `<tr><td colspan="2" class="line" style="border-top:1px solid #e3e3e6;height:8px;line-height:8px;font-size:0">&nbsp;</td></tr>` +
+    row('Subtotal', rupees(order.subtotal)) +
+    row('Shipping', order.shipping ? rupees(order.shipping) : 'Free') +
+    row('Total (incl. GST)', rupees(order.total), true) +
+    `</table></td></tr>`
+  const body = [
+    heading('Thank you for your order'),
+    paragraph(`Hello ${escapeHtml(firstName)},`),
+    paragraph(`We have received your payment for order <strong style="color:#1d1d1f">${order.number}</strong>. Each lamp is made by hand in Jaipur; we'll email you again when yours ships.`),
+    summary,
+    button(order.link, 'View your order'),
+    paragraph(`Your invoice is on the order page. Questions? Reply to this email or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
+  ].join('\n')
+  return {
+    subject: `Your 25.four order ${order.number}`,
+    preview,
+    html: layout(env, preview, body, 'You received this email because you placed an order at 25four.com.'),
+    text: [
+      `Hello ${firstName},`,
+      '',
+      `We have received your payment for order ${order.number}. We'll email you again when it ships.`,
+      '',
+      ...order.items.map((item) => `${item.product} · ${item.edition}${item.qty > 1 ? ` × ${item.qty}` : ''}: ${rupees(item.price * item.qty)}`),
+      `Subtotal: ${rupees(order.subtotal)}`,
+      `Shipping: ${order.shipping ? rupees(order.shipping) : 'Free'}`,
+      `Total (incl. GST): ${rupees(order.total)}`,
+      '',
+      `View your order and invoice: ${order.link}`,
+      '',
+      'Questions? Reply to this email or write to support@25four.com.',
+      '',
+      `25.four · ${BUSINESS_ADDRESS}`,
+    ].join('\n'),
+  }
+}
+
 /** Sends one email through Resend. In local development without a key it is logged instead. */
 export async function sendEmail(env: Env, to: string, email: Email): Promise<void> {
   if (!env.RESEND_API_KEY) {

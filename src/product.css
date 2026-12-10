@@ -24,6 +24,8 @@
 .header-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: inherit; transition: background-color .15s; }
 .header-icon:hover { background: rgb(0 0 0 / .05); }
 .header-icon svg { width: 22px; height: 22px; }
+.header-icon.header-bag { position: relative; }
+.header-icon .bag-count { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ad4f39; color: #fff; font: 700 10px/17px 'Mulish Variable', sans-serif; text-align: center; }
 .hero-poem { width: 100%; max-width: 560px; margin: 0 0 48px; font-family: var(--serif); font-size: 22px; font-weight: 300; line-height: 1.65; text-align: center; }
 .hero-poem span { display: block; }
 .product-title { z-index: 2; font-family: var(--display); font-size: 132px; line-height: 1.04; font-weight: 400; text-align: center; white-space: nowrap; }

@@ -8,12 +8,22 @@
 //   GET  /auth/google/callback                     -> signs in, back to the site
 //   POST /auth/logout                              -> ends the session
 //   POST /me/marketing            { optIn }        -> marketing emails on or off
+//   GET  /me/orders                                -> the signed-in customer's orders
+//
+// Shop:
+//   POST /shop/orders             { items, contact, address, gstin? } -> order + Razorpay order
+//   POST /shop/orders/verify      { number, token, orderId, paymentId, signature } -> paid?
+//   GET  /shop/orders/:number     ?t=token         -> the order page
+//   POST /razorpay/webhook                         -> Razorpay's signed payment events
+//   GET  /admin/orders            ?status=         -> orders (admin emails only)
+//   GET  /admin/orders/:number                     -> one order with its history
 
 import { checkUsage } from './usage'
 import { startEmailSignIn, verifyEmailSignIn } from './email'
 import { finishGoogle, startGoogle } from './google'
 import { HttpError, SESSION_COOKIE, assertSameSitePost, clearCookie, corsHeaders, json, type Env } from './http'
 import { reconcileUnsubscribes, updateMarketing } from './marketing'
+import { adminOrder, adminOrders, createOrder, getOrder, myOrders, razorpayWebhook, settleStaleOrders, verifyOrderPayment } from './orders'
 import { currentUser, endSession, purgeExpired } from './store'
 
 async function route(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
@@ -33,6 +43,17 @@ async function route(env: Env, request: Request, ctx: ExecutionContext): Promise
   if (method === 'GET' && pathname === '/auth/google/callback') return finishGoogle(env, request, ctx)
 
   if (method === 'POST' && pathname === '/me/marketing') return updateMarketing(env, request, ctx)
+
+  if (method === 'GET' && pathname === '/me/orders') return myOrders(env, request)
+
+  if (method === 'POST' && pathname === '/shop/orders') return createOrder(env, request)
+  if (method === 'POST' && pathname === '/shop/orders/verify') return verifyOrderPayment(env, request, ctx)
+  const orderPath = pathname.match(/^\/shop\/orders\/(25F\d{5,9})$/)
+  if (method === 'GET' && orderPath) return getOrder(env, request, orderPath[1])
+  if (method === 'POST' && pathname === '/razorpay/webhook') return razorpayWebhook(env, request, ctx)
+  if (method === 'GET' && pathname === '/admin/orders') return adminOrders(env, request)
+  const adminPath = pathname.match(/^\/admin\/orders\/(25F\d{5,9})$/)
+  if (method === 'GET' && adminPath) return adminOrder(env, request, adminPath[1])
 
   if (method === 'POST' && pathname === '/auth/logout') {
     assertSameSitePost(env, request)
@@ -72,8 +93,9 @@ export default {
     return securityHeaders(response)
   },
 
-  async scheduled(_controller, env): Promise<void> {
+  async scheduled(_controller, env, ctx): Promise<void> {
     await purgeExpired(env)
+    await settleStaleOrders(env, ctx).catch((error) => console.error('Settling stale orders failed', error))
     await reconcileUnsubscribes(env)
     await checkUsage(env).catch((error) => console.error('Usage check failed', error))
   },
