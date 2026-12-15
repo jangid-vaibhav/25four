@@ -30,13 +30,17 @@ const STUDIO = {
 }
 
 /**
- * The studio, unless SHADOWFAX_PICKUP_PINCODE says otherwise: Shadowfax's staging
- * system covers only some PIN codes, so staging may book from a test PIN.
+ * The studio, unless SHADOWFAX_PICKUP_* / SHADOWFAX_RETURN_* say otherwise.
+ * Shadowfax's staging system covers only a few PIN codes, so staging books
+ * from test PIN codes; production leaves these unset and uses the studio.
  */
-function pickup(env: Env): typeof STUDIO {
-  const pin = Number(env.SHADOWFAX_PICKUP_PINCODE)
-  return pin ? { ...STUDIO, pincode: pin, city: env.SHADOWFAX_PICKUP_CITY ?? STUDIO.city, state: env.SHADOWFAX_PICKUP_STATE ?? STUDIO.state } : STUDIO
+function place(env: Env, leg: 'PICKUP' | 'RETURN'): typeof STUDIO {
+  const pin = Number(env[`SHADOWFAX_${leg}_PINCODE`])
+  if (!pin) return STUDIO
+  const city = env[`SHADOWFAX_${leg}_CITY`] ?? STUDIO.city
+  return { ...STUDIO, address_line_1: `Staging test address, ${city}`, city, state: env[`SHADOWFAX_${leg}_STATE`] ?? STUDIO.state, pincode: pin }
 }
+const pickup = (env: Env) => place(env, 'PICKUP')
 
 /**
  * GET /admin/shipping/check?pins=…: which Shadowfax services cover the pickup PIN
@@ -46,9 +50,10 @@ export async function shippingCheck(env: Env, request: Request): Promise<Respons
   await requireAdmin(env, request)
   const asked = (new URL(request.url).searchParams.get('pins') ?? '').split(',').map((p) => p.trim()).filter((p) => /^[1-9]\d{5}$/.test(p)).slice(0, 10)
   const pickupPin = String(pickup(env).pincode)
-  const pins = [...new Set([pickupPin, String(STUDIO.pincode), ...asked])]
+  const returnPin = String(place(env, 'RETURN').pincode)
+  const pins = [...new Set([pickupPin, returnPin, String(STUDIO.pincode), ...asked])]
   try {
-    return json({ api: env.SHADOWFAX_API, service: env.SHADOWFAX_SERVICE ?? 'Regular', pickupPin, legs: await serviceLegs(env, pins) })
+    return json({ api: env.SHADOWFAX_API, service: env.SHADOWFAX_SERVICE ?? 'Regular', pickupPin, returnPin, legs: await serviceLegs(env, pins) })
   } catch (error) {
     if (error instanceof ShadowfaxError) return json({ error: 'shadowfax_error', detail: error.message }, { status: 502 })
     throw error
@@ -295,7 +300,7 @@ function forwardOrder(env: Env, row: OrderRow, customer: Customer, attempt: numb
       pincode: Number(customer.pin),
     },
     pickup_details: { pickup_type: 'seller', ...pickup(env) },
-    return_details: { return_type: 'seller', ...pickup(env) },
+    return_details: { return_type: 'seller', ...place(env, 'RETURN') },
     product_details: items.map((item) => ({
       sku_name: `${item.product} lamp · ${item.edition}`,
       sku_id: item.sku,

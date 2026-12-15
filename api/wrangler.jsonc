@@ -80,7 +80,16 @@
         "CF_ACCOUNT_ID": "201fbf25a29dad59f8c413bdff1da021",
         // Shadowfax staging: bookings here never trigger a real pickup.
         "SHADOWFAX_API": "https://dale.staging.shadowfax.in/api",
-        "SHADOWFAX_SERVICE": "Regular"
+        "SHADOWFAX_SERVICE": "Regular",
+        // Shadowfax's staging system does not cover 302021, so staging books
+        // pickups from and returns to PIN codes it does cover (checked with
+        // /admin/shipping/check). Production uses the studio address.
+        "SHADOWFAX_PICKUP_PINCODE": "560008",
+        "SHADOWFAX_PICKUP_CITY": "Bengaluru",
+        "SHADOWFAX_PICKUP_STATE": "Karnataka",
+        "SHADOWFAX_RETURN_PINCODE": "110009",
+        "SHADOWFAX_RETURN_CITY": "Delhi",
+        "SHADOWFAX_RETURN_STATE": "Delhi"
       },
       "observability": { "enabled": true }
     }
