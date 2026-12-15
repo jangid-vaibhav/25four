@@ -2,12 +2,13 @@
 import './legal.css'
 import './nav'
 import './account.css'
+import { setAdminHint } from './shop/core'
 
 const API = (import.meta.env.VITE_API_ORIGIN as string | undefined) ?? 'https://api.25four.com'
 const root = document.getElementById('account') as HTMLElement
 const heading = document.querySelector('.account h1') as HTMLElement
 
-interface User { email: string; name: string | null; marketing?: boolean }
+interface User { email: string; name: string | null; marketing?: boolean; admin?: boolean }
 
 const MESSAGES: Record<string, string> = {
   invalid_email: 'Please enter a valid email address.',
@@ -138,6 +139,7 @@ function showCode(email: string, error: string | null = null): void {
 }
 
 function showAccount(user: User): void {
+  setAdminHint(user.admin === true)
   heading.textContent = user.name ? `Hello, ${user.name.split(' ')[0]}` : 'Your account'
   root.innerHTML = `
     <p class="lead">You're signed in to 25.four.</p>
@@ -145,6 +147,7 @@ function showAccount(user: User): void {
       ${user.name ? `<div><dt>Name</dt><dd>${escape(user.name)}</dd></div>` : ''}
       <div><dt>Email</dt><dd>${escape(user.email)}</dd></div>
     </dl>
+    ${user.admin ? '<p class="account-admin"><a class="btn-primary btn-inline" href="/admin/">Manage orders</a></p>' : ''}
     <h2>Orders</h2>
     <div id="my-orders"><p class="account-loading">Loading your orders&hellip;</p></div>
     <h2>Emails from us</h2>
@@ -177,6 +180,7 @@ function showAccount(user: User): void {
     try {
       await api('/auth/logout', {})
     } finally {
+      setAdminHint(false)
       showSignIn()
     }
   })
@@ -215,7 +219,7 @@ async function start(): Promise<void> {
   try {
     const { user } = await api<{ user: User | null }>('/me')
     if (user) showAccount(user)
-    else showSignIn(error)
+    else { setAdminHint(false); showSignIn(error) }
   } catch (e) {
     showSignIn((e as Error).message)
   }

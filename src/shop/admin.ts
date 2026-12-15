@@ -4,7 +4,7 @@ import '../legal.css'
 import '../nav'
 import '../account.css'
 import './shop.css'
-import { ApiError, api, errorMessage, escapeHtml, formatDate, formatRupees } from './core'
+import { ApiError, api, errorMessage, escapeHtml, formatDate, formatRupees, setAdminHint } from './core'
 
 const root = document.getElementById('admin') as HTMLElement
 
@@ -24,6 +24,7 @@ async function list(): Promise<void> {
     orders = (await api<{ orders: Order[] }>(`/admin/orders${filter ? `?status=${filter}` : ''}`)).orders
   } catch (error) {
     const code = error instanceof ApiError ? error.message : 'network'
+    if (code === 'signed_out' || code === 'not_admin') setAdminHint(false)
     root.innerHTML = code === 'signed_out'
       ? `<p class="lead">Sign in with the admin account to see orders.</p><p><a class="btn-primary btn-inline" href="/account/">Sign in</a></p>`
       : `<p class="account-alert" role="alert">${escapeHtml(errorMessage(code))}</p>`

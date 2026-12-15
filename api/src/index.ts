@@ -21,10 +21,11 @@
 import { checkUsage } from './usage'
 import { startEmailSignIn, verifyEmailSignIn } from './email'
 import { finishGoogle, startGoogle } from './google'
-import { HttpError, SESSION_COOKIE, assertSameSitePost, clearCookie, corsHeaders, json, type Env } from './http'
+import { HttpError, SESSION_COOKIE, assertSameSitePost, clearCookie, corsHeaders, isAdmin, json, type Env } from './http'
 import { reconcileUnsubscribes, updateMarketing } from './marketing'
 import { adminOrder, adminOrders, createOrder, getOrder, myOrders, razorpayWebhook, settleStaleOrders, verifyOrderPayment } from './orders'
 import { currentUser, endSession, purgeExpired } from './store'
+import { inventoryHousekeeping, stockStatus } from './inventory'
 
 async function route(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
   const { pathname } = new URL(request.url)
@@ -34,8 +35,10 @@ async function route(env: Env, request: Request, ctx: ExecutionContext): Promise
 
   if (method === 'GET' && pathname === '/me') {
     const user = await currentUser(env, request)
-    return user ? json({ user: { email: user.email, name: user.name, marketing: user.marketing } }) : json({ user: null }, { status: 401 })
+    return user ? json({ user: { email: user.email, name: user.name, marketing: user.marketing, admin: isAdmin(env, user.email) } }) : json({ user: null }, { status: 401 })
   }
+
+  if (method === 'GET' && pathname === '/shop/stock') return stockStatus(env)
 
   if (method === 'POST' && pathname === '/auth/email/start') return startEmailSignIn(env, request)
   if (method === 'POST' && pathname === '/auth/email/verify') return verifyEmailSignIn(env, request, ctx)
@@ -96,6 +99,7 @@ export default {
   async scheduled(_controller, env, ctx): Promise<void> {
     await purgeExpired(env)
     await settleStaleOrders(env, ctx).catch((error) => console.error('Settling stale orders failed', error))
+    await inventoryHousekeeping(env).catch((error) => console.error('Inventory housekeeping failed', error))
     await reconcileUnsubscribes(env)
     await checkUsage(env).catch((error) => console.error('Usage check failed', error))
   },

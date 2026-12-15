@@ -22,6 +22,9 @@
   "vars": {
     "ADMIN_EMAILS": "25four.studio@gmail.com",
     "RAZORPAY_KEY_ID": "rzp_test_UCN4RzfO0pL5kh",
+    // The inventory sheet ("25.four inventory"). Stock is tracked once the
+    // GOOGLE_SA_JSON secret is also set.
+    "INVENTORY_SHEET_ID": "1WwP2A_MY4mRWCkaT_CCx_6NuOyAwbEJ2yyQdc_-PN7k",
     "SITE_ORIGIN": "https://25four.com",
     "API_ORIGIN": "https://api.25four.com",
     "GOOGLE_CLIENT_ID": "955366887563-33dqbavorn4n9t6q0475qqavk0dhdftp.apps.googleusercontent.com",

@@ -1,4 +1,4 @@
-import { updateBagBadges } from './shop/core'
+import { showAdminLinks, updateBagBadges } from './shop/core'
 
 // Phone menu: the button in the header opens the links as a full-screen list.
 // While it is open the page behind is inert and does not scroll; Escape,
@@ -31,3 +31,6 @@ if (header && toggle && menu) {
 
 // Item count on the bag icon, on every page that has this header.
 updateBagBadges()
+
+// Orders link for admin accounts.
+showAdminLinks()

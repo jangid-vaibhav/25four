@@ -99,6 +99,7 @@ window.addEventListener('storage', (event) => {
 const MESSAGES: Record<string, string> = {
   empty_bag: 'Your bag is empty.',
   unavailable_item: 'Something in your bag is no longer available. Please check your bag.',
+  out_of_stock: 'Sorry, a lamp in your bag has just sold out, or there are fewer left than you asked for. Please check your bag.',
   quantity_limit: `You can order up to ${MAX_QTY_PER_LINE} of each edition.`,
   invalid_email: 'Please enter a valid email address.',
   invalid_phone: 'Please enter a 10-digit Indian mobile number.',
@@ -161,4 +162,47 @@ export function priceHtml(edition: Edition): string {
   const now = formatRupees(edition.price)
   if (!onOffer(edition)) return now
   return `${now} <del class="mrp"><span class="visually-hidden">MRP </span>${formatRupees(edition.mrp)}</del>`
+}
+
+// Admin hint: set when the signed-in account is an admin, so the header can
+// show an Orders link. Only a hint for the menu; the server checks every
+// admin request itself.
+const ADMIN_KEY = '25four.admin'
+export function setAdminHint(isAdmin: boolean): void {
+  try {
+    if (isAdmin) localStorage.setItem(ADMIN_KEY, '1')
+    else localStorage.removeItem(ADMIN_KEY)
+  } catch { /* storage blocked */ }
+  showAdminLinks()
+}
+export function hasAdminHint(): boolean {
+  try { return localStorage.getItem(ADMIN_KEY) === '1' } catch { return false }
+}
+/** Adds or removes the Orders link beside the account and bag icons. */
+export function showAdminLinks(): void {
+  const actions = document.querySelector('.legal-header .header-actions')
+  if (!actions) return
+  const existing = actions.querySelector('.header-admin')
+  if (!hasAdminHint()) { existing?.remove(); return }
+  if (existing) return
+  const link = document.createElement('a')
+  link.className = 'header-admin'
+  link.href = '/admin/'
+  link.textContent = 'Orders'
+  if (location.pathname.startsWith('/admin')) link.setAttribute('aria-current', 'page')
+  actions.prepend(link)
+}
+
+export type StockStatus = { status: 'in_stock' } | { status: 'low'; left: number } | { status: 'sold_out' } | { status: 'off' }
+
+/** Stock per SKU from the inventory sheet, or null when stock is not tracked or unreachable. */
+export async function fetchStock(): Promise<Record<string, StockStatus> | null> {
+  try {
+    const response = await fetch(`${API}/shop/stock`)
+    if (!response.ok) return null
+    const data = await response.json() as { tracked: boolean; items: Record<string, StockStatus> }
+    return data.tracked ? data.items : null
+  } catch {
+    return null
+  }
 }

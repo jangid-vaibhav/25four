@@ -5,7 +5,7 @@ import '../nav'
 import '../account.css'
 import './shop.css'
 import { MAX_QTY_PER_LINE, OFFER_LABEL, PAYMENTS_TEST_MODE, SHIPPING, kaman, onOffer, type Edition } from '../../shared/catalogue'
-import { addToBag, artwork, escapeHtml, formatRupees, priceBag, priceHtml } from './core'
+import { addToBag, artwork, escapeHtml, fetchStock, formatRupees, priceBag, priceHtml, type StockStatus } from './core'
 
 const root = document.getElementById('product') as HTMLElement
 const product = kaman
@@ -27,6 +27,7 @@ function render(): void {
       <p class="product-price">${priceHtml(edition)} <small>incl. all taxes</small></p>${onOffer(edition) && OFFER_LABEL ? `<p class="product-offer">${OFFER_LABEL} · save ${formatRupees(edition.mrp - edition.price)}</p>` : ''}
       ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop is not open yet, and no real orders are taken.</p>' : ''}
       <p class="product-summary">${escapeHtml(product.summary)}</p>
+      <p class="stock-note" aria-live="polite"></p>
 
       <fieldset class="edition-picker">
         <legend>Edition <span>${escapeHtml(edition.name)}</span></legend>
@@ -74,7 +75,41 @@ function render(): void {
     addToBag(edition.sku, qty())
     location.href = '/checkout/'
   })
+  applyStock()
 }
+
+// ---------- stock from the inventory sheet ----------
+
+let stock: Record<string, StockStatus> | null = null
+
+function applyStock(): void {
+  const s = stock?.[edition.sku]
+  const note = root.querySelector('.stock-note') as HTMLElement
+  const select = root.querySelector('#qty') as HTMLSelectElement
+  const buttons = root.querySelectorAll<HTMLButtonElement>('#buy-now, #add-to-bag')
+  root.querySelectorAll<HTMLElement>('.swatch').forEach((label) => {
+    const input = label.querySelector('input') as HTMLInputElement
+    const sku = onSale.find((e) => e.id === input.value)?.sku ?? ''
+    label.classList.toggle('swatch-out', stock?.[sku]?.status === 'sold_out' || stock?.[sku]?.status === 'off')
+  })
+  if (!s) return
+  if (s.status === 'sold_out' || s.status === 'off') {
+    note.textContent = 'Sold out. Each lamp is made by hand; this edition will be back soon.'
+    note.classList.add('stock-out')
+    buttons.forEach((b) => { b.disabled = true })
+    select.disabled = true
+    return
+  }
+  if (s.status === 'low') {
+    note.textContent = s.left === 1 ? 'Only 1 left.' : `Only ${s.left} left.`
+    for (const option of [...select.options]) if (Number(option.value) > s.left) option.remove()
+  }
+}
+
+void fetchStock().then((s) => {
+  stock = s
+  if (s) applyStock()
+})
 
 // ---------- the panel that slides in after "Add to bag" ----------
 

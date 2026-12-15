@@ -28,6 +28,11 @@ export interface Env {
   RAZORPAY_API?: string
   /** Comma-separated emails allowed into the admin page (signed in as usual). */
   ADMIN_EMAILS?: string
+  /** Inventory: the Google Sheet's ID (not secret) and the service account's JSON key (secret). */
+  INVENTORY_SHEET_ID?: string
+  GOOGLE_SA_JSON?: string
+  /** Local development only: a mock Google API to call instead of the real one. */
+  GOOGLE_API?: string
   /** "1" only in local development: allows http origins and prints sign-in codes. */
   DEV_MODE?: string
 }
@@ -124,4 +129,9 @@ export function clientIp(request: Request): string {
 
 export function now(): number {
   return Math.floor(Date.now() / 1000)
+}
+
+/** True when the email may use the admin pages (ADMIN_EMAILS, comma-separated). */
+export function isAdmin(env: Env, email: string): boolean {
+  return (env.ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase())
 }

@@ -36,6 +36,15 @@ body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 1080px); }
 .shop-card-name b { font-weight: 500; }
 .shop-card-price { color: var(--text); padding-top: 2px; text-align: right; }
 .test-mode-note { margin: 0 0 24px; padding: 12px 16px; border-radius: 12px; background: #fff6e0; color: #5c4100; font-size: 14px; line-height: 1.5; }
+.stock-note { margin: -8px 0 20px; font-size: 14px; font-weight: 600; color: var(--brand-text); }
+.stock-note:empty { display: none; }
+.stock-note.stock-out { color: var(--heading); }
+.swatch-out { opacity: .45; }
+.shop-card-stock { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: -6px; }
+.shop-card-stock.is-low { color: var(--brand-text); }
+.product-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.header-admin { font-size: 13px; font-weight: 600; color: var(--brand-text); text-decoration: none; padding: 4px 10px; margin-right: 6px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+.header-admin[aria-current='page'] { background: var(--brand-text); color: #fff; }
 .mrp { color: var(--muted); font-size: .85em; margin-left: 4px; }
 .product-offer { margin: -14px 0 20px; font-size: 14px; font-weight: 600; color: var(--brand-text); }
 

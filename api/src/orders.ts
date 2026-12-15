@@ -10,7 +10,8 @@
 
 import { MAX_QTY_PER_LINE, findSku, shippingFor } from '../../shared/catalogue'
 import { randomToken, safeEqual } from './crypto'
-import { HttpError, assertSameSitePost, clientIp, json, now, readJson, type Env } from './http'
+import { flushOutbox, paidStatements, releaseStock, reserveStock } from './inventory'
+import { HttpError, assertSameSitePost, clientIp, isAdmin, json, now, readJson, type Env } from './http'
 import { orderConfirmationEmail, sendEmail } from './mail'
 import {
   capturePayment,
@@ -204,7 +205,9 @@ async function markPaid(env: Env, ctx: ExecutionContext, row: OrderRow, paymentI
     ).bind(`25F/${fy}/`, series, row.number),
     env.DB.prepare('INSERT INTO order_events (number, at, type, detail) VALUES (?, ?, ?, ?)')
       .bind(row.number, t, `paid_${via}`, paymentId),
+    ...paidStatements(env, row.number, JSON.parse(row.items_json) as OrderItem[], t),
   ])
+  ctx.waitUntil(flushOutbox(env).catch((error) => console.error('Inventory sheet update failed', row.number, error)))
 
   ctx.waitUntil((async () => {
     const paid = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(row.number).first<OrderRow>()
@@ -252,11 +255,20 @@ export async function createOrder(env: Env, request: Request): Promise<Response>
     JSON.stringify(items), subtotal, shipping, total, t, t + PAYMENT_WINDOW_SECONDS, t,
   ).run()
 
+  try {
+    await reserveStock(env, number, items, t + PAYMENT_WINDOW_SECONDS)
+  } catch (error) {
+    await env.DB.prepare("UPDATE orders SET status = 'expired', updated_at = ? WHERE number = ?").bind(now(), number).run()
+    if (error instanceof HttpError) await logEvent(env, number, error.code)
+    throw error
+  }
+
   let rzpOrderId: string
   try {
     rzpOrderId = (await createRzpOrder(env, total, number)).id
   } catch (error) {
     await env.DB.prepare("UPDATE orders SET status = 'expired', updated_at = ? WHERE number = ?").bind(now(), number).run()
+    await releaseStock(env, number)
     throw error
   }
   await env.DB.prepare('UPDATE orders SET rzp_order_id = ? WHERE number = ?').bind(rzpOrderId, number).run()
@@ -365,8 +377,7 @@ export async function myOrders(env: Env, request: Request): Promise<Response> {
 async function requireAdmin(env: Env, request: Request): Promise<void> {
   const user = await currentUser(env, request)
   if (!user) throw new HttpError(401, 'signed_out')
-  const allowed = (env.ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
-  if (!allowed.includes(user.email)) throw new HttpError(403, 'not_admin')
+  if (!isAdmin(env, user.email)) throw new HttpError(403, 'not_admin')
 }
 
 /** GET /admin/orders: recent orders with customer details. */

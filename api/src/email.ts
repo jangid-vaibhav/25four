@@ -2,7 +2,7 @@
 // with at most 5 guesses per code and 3 codes per address per 15 minutes.
 
 import { randomCode, safeEqual } from './crypto'
-import { HttpError, assertSameSitePost, clientIp, json, now, readJson, type Env } from './http'
+import { HttpError, assertSameSitePost, clientIp, isAdmin, json, now, readJson, type Env } from './http'
 import { sendEmail, signInCodeEmail, welcomeIfNew } from './mail'
 import { applySignInChoice } from './marketing'
 import { createSession, keys, normaliseEmail, rateLimit, upsertUserByEmail } from './store'
@@ -78,5 +78,5 @@ export async function verifyEmailSignIn(env: Env, request: Request, ctx: Executi
   await applySignInChoice(env, ctx, user, typeof body.news === 'boolean' ? body.news : undefined)
   welcomeIfNew(env, ctx, user)
   const sessionCookie = await createSession(env, user.id)
-  return json({ user: { email: user.email, name: user.name, marketing: user.marketing } }, { headers: { 'Set-Cookie': sessionCookie } })
+  return json({ user: { email: user.email, name: user.name, marketing: user.marketing, admin: isAdmin(env, user.email) } }, { headers: { 'Set-Cookie': sessionCookie } })
 }
