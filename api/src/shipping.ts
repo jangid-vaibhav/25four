@@ -242,7 +242,7 @@ function forwardOrder(env: Env, row: OrderRow, customer: Customer, attempt: numb
   let grams = 0
   let volumetricKg = 0
   for (const item of items) {
-    const box = findSku(item.sku)?.product.shipping ?? { weightG: 900, lengthMm: 240, widthMm: 240, heightMm: 200 }
+    const box = findSku(item.sku)?.product.shipping ?? { weightG: 1000, lengthMm: 203, widthMm: 203, heightMm: 203 }
     grams += box.weightG * item.qty
     // Couriers bill the greater of actual and volumetric weight (L × W × H in cm ÷ 5000).
     volumetricKg += ((box.lengthMm / 10) * (box.widthMm / 10) * (box.heightMm / 10) / 5000) * item.qty
