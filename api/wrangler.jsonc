@@ -21,6 +21,7 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     "ADMIN_EMAILS": "25four.studio@gmail.com",
+    "RAZORPAY_KEY_ID": "rzp_test_UCN4RzfO0pL5kh",
     "SITE_ORIGIN": "https://25four.com",
     "API_ORIGIN": "https://api.25four.com",
     "GOOGLE_CLIENT_ID": "955366887563-33dqbavorn4n9t6q0475qqavk0dhdftp.apps.googleusercontent.com",
@@ -32,7 +33,7 @@
   //   GOOGLE_CLIENT_SECRET, RESEND_API_KEY, DATA_KEY, INDEX_KEY,
   //   CF_ANALYTICS_TOKEN (read-only account analytics, for the daily usage check),
   //   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (Razorpay Dashboard > Account & Settings > API Keys / Webhooks).
-  // Not secret, added to "vars" above once known: RAZORPAY_KEY_ID (the public key ID, rzp_test_… or rzp_live_…)
+  // RAZORPAY_KEY_ID above is the public key ID (rzp_test_… now, rzp_live_… at launch).
   // ADMIN_EMAILS above lists the emails (comma-separated) that may open 25four.com/admin/.
   "observability": { "enabled": true }
 }
