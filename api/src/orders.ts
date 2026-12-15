@@ -202,7 +202,7 @@ async function markPaid(env: Env, ctx: ExecutionContext, row: OrderRow, paymentI
     env.DB.prepare(
       `UPDATE orders SET invoice_no = ? || printf('%04d', (SELECT value FROM counters WHERE name = ?))
        WHERE number = ? AND invoice_no IS NULL`,
-    ).bind(`25F/${fy}/`, series, row.number),
+    ).bind(`${env.SITE_ENV === 'staging' ? 'TEST-' : ''}25F/${fy}/`, series, row.number),
     env.DB.prepare('INSERT INTO order_events (number, at, type, detail) VALUES (?, ?, ?, ?)')
       .bind(row.number, t, `paid_${via}`, paymentId),
     ...paidStatements(env, row.number, JSON.parse(row.items_json) as OrderItem[], t),
