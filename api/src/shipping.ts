@@ -248,7 +248,10 @@ async function applyShipmentStatus(env: Env, ctx: ExecutionContext, row: OrderRo
   const stage = STAGE_OF[code]
   const moves = stage !== undefined && RANK[stage] > (RANK[row.status] ?? 0)
   if (!moves) {
-    await env.DB.prepare('UPDATE orders SET shipment_status = ?, shipment_updated_at = ? WHERE number = ?').bind(code, t, row.number).run()
+    // A late update for an earlier stage (say "ofd" after "delivered") is kept in the history only.
+    const behind = stage !== undefined && RANK[stage] < (RANK[row.status] ?? 0)
+    await env.DB.prepare(`UPDATE orders SET ${behind ? '' : 'shipment_status = ?, '}shipment_updated_at = ? WHERE number = ?`)
+      .bind(...(behind ? [t, row.number] : [code, t, row.number])).run()
     return
   }
   // Only the update that changes the status sends the email, even if Shadowfax repeats itself.
