@@ -26,6 +26,7 @@
 //   POST /admin/orders/:number/cancel-shipment     -> cancel a booking before pickup
 //   POST /admin/orders/:number/refresh-tracking    -> fetch the latest status now
 //   POST /admin/orders/:number/simulate-shipment   { event } -> staging only: play a status update
+//   GET  /admin/shipping/check    ?pins=           -> which Shadowfax services cover these PIN codes
 
 import { checkUsage } from './usage'
 import { startEmailSignIn, verifyEmailSignIn } from './email'
@@ -35,7 +36,7 @@ import { reconcileUnsubscribes, updateMarketing } from './marketing'
 import { adminOrder, adminOrders, createOrder, getOrder, myOrders, razorpayWebhook, settleStaleOrders, verifyOrderPayment } from './orders'
 import { currentUser, endSession, purgeExpired } from './store'
 import { inventoryHousekeeping, stockStatus } from './inventory'
-import { cancelShipment, pincodeCheck, refreshTracking, shadowfaxWebhook, shipOrder, shippingLabel, simulateShipment, trackOpenShipments } from './shipping'
+import { cancelShipment, pincodeCheck, refreshTracking, shadowfaxWebhook, shipOrder, shippingCheck, shippingLabel, simulateShipment, trackOpenShipments } from './shipping'
 
 async function route(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
   const { pathname } = new URL(request.url)
@@ -68,6 +69,7 @@ async function route(env: Env, request: Request, ctx: ExecutionContext): Promise
   if (method === 'GET' && orderPath) return getOrder(env, request, orderPath[1])
   if (method === 'POST' && pathname === '/razorpay/webhook') return razorpayWebhook(env, request, ctx)
   if (method === 'GET' && pathname === '/admin/orders') return adminOrders(env, request)
+  if (method === 'GET' && pathname === '/admin/shipping/check') return shippingCheck(env, request)
   const adminPath = pathname.match(/^\/admin\/orders\/(25F\d{5,9})$/)
   if (method === 'GET' && adminPath) return adminOrder(env, request, adminPath[1])
   const shipPath = pathname.match(/^\/admin\/orders\/(25F\d{5,9})\/(ship|label|cancel-shipment|refresh-tracking|simulate-shipment)$/)

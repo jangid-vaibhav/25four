@@ -56,6 +56,20 @@ export async function deliversTo(env: Env, pin: string): Promise<boolean> {
   return Boolean(entry?.services?.includes(tier))
 }
 
+export const LEGS = ['seller_pickup', 'seller_delivery', 'customer_delivery'] as const
+
+/** The service tiers Shadowfax offers at each PIN code, for each leg of a seller-pickup (Marketplace) shipment. */
+export async function serviceLegs(env: Env, pins: string[]): Promise<Record<string, Record<string, string[]>>> {
+  const out: Record<string, Record<string, string[]>> = {}
+  for (const pin of pins) out[pin] = {}
+  for (const leg of LEGS) {
+    const data = await call<{ code: number | string; services?: string[] }[]>(env, 'GET',
+      `/v1/clients/serviceability/?service=${leg}&pincodes=${pins.join(',')}&count=${pins.length}`)
+    for (const pin of pins) out[pin][leg] = (Array.isArray(data) ? data.find((row) => String(row.code) === pin)?.services : undefined) ?? []
+  }
+  return out
+}
+
 export interface ForwardOrder {
   order_details: Record<string, unknown>
   customer_details: Record<string, unknown>

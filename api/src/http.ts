@@ -36,6 +36,9 @@ export interface Env {
   SHADOWFAX_SERVICE?: string
   SHADOWFAX_TOKEN?: string
   SHADOWFAX_WEBHOOK_TOKEN?: string
+  SHADOWFAX_PICKUP_PINCODE?: string
+  SHADOWFAX_PICKUP_CITY?: string
+  SHADOWFAX_PICKUP_STATE?: string
   /** "staging" on the test copy (api-staging.25four.com): marks its emails. */
   SITE_ENV?: string
   /** Local development only: a mock Google API to call instead of the real one. */

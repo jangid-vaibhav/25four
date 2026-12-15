@@ -16,17 +16,43 @@ import {
   type Customer, type OrderItem, type OrderRow,
   loadOrder, logEvent, orderLink, orderView, requireAdmin,
 } from './orders'
-import { ShadowfaxError, cachedDeliverable, cancelOrder, labelUrl, placeOrder, shippingConfigured, track, type ForwardOrder } from './shadowfax'
+import { ShadowfaxError, cachedDeliverable, serviceLegs, cancelOrder, labelUrl, placeOrder, shippingConfigured, track, type ForwardOrder } from './shadowfax'
 import { keys } from './store'
 
 /** Where Shadowfax picks lamps up, and where failed deliveries come back to. */
-const PICKUP = {
+const STUDIO = {
   name: '25.four',
   contact: '7073790068',
   address_line_1: '54, Vikas Nagar-B, Heerapura, Ajmer Road',
   city: 'Jaipur',
   state: 'Rajasthan',
   pincode: 302021,
+}
+
+/**
+ * The studio, unless SHADOWFAX_PICKUP_PINCODE says otherwise: Shadowfax's staging
+ * system covers only some PIN codes, so staging may book from a test PIN.
+ */
+function pickup(env: Env): typeof STUDIO {
+  const pin = Number(env.SHADOWFAX_PICKUP_PINCODE)
+  return pin ? { ...STUDIO, pincode: pin, city: env.SHADOWFAX_PICKUP_CITY ?? STUDIO.city, state: env.SHADOWFAX_PICKUP_STATE ?? STUDIO.state } : STUDIO
+}
+
+/**
+ * GET /admin/shipping/check?pins=…: which Shadowfax services cover the pickup PIN
+ * (and any other PINs given) for each leg. For setting up and fault-finding.
+ */
+export async function shippingCheck(env: Env, request: Request): Promise<Response> {
+  await requireAdmin(env, request)
+  const asked = (new URL(request.url).searchParams.get('pins') ?? '').split(',').map((p) => p.trim()).filter((p) => /^[1-9]\d{5}$/.test(p)).slice(0, 10)
+  const pickupPin = String(pickup(env).pincode)
+  const pins = [...new Set([pickupPin, String(STUDIO.pincode), ...asked])]
+  try {
+    return json({ api: env.SHADOWFAX_API, service: env.SHADOWFAX_SERVICE ?? 'Regular', pickupPin, legs: await serviceLegs(env, pins) })
+  } catch (error) {
+    if (error instanceof ShadowfaxError) return json({ error: 'shadowfax_error', detail: error.message }, { status: 502 })
+    throw error
+  }
 }
 
 /** Our order status for each Shadowfax status code. Codes not listed only update the shipment detail. */
@@ -268,8 +294,8 @@ function forwardOrder(env: Env, row: OrderRow, customer: Customer, attempt: numb
       state: customer.state,
       pincode: Number(customer.pin),
     },
-    pickup_details: { pickup_type: 'seller', ...PICKUP },
-    return_details: { return_type: 'seller', ...PICKUP },
+    pickup_details: { pickup_type: 'seller', ...pickup(env) },
+    return_details: { return_type: 'seller', ...pickup(env) },
     product_details: items.map((item) => ({
       sku_name: `${item.product} lamp · ${item.edition}`,
       sku_id: item.sku,
