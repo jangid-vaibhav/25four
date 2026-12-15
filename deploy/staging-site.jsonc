@@ -1,0 +1,16 @@
+{
+  // The staging copy of the website, at https://staging.25four.com.
+  // GitHub Actions builds the site against api-staging.25four.com and uploads
+  // it here for every pull request (`wrangler deploy -c deploy/staging-site.jsonc`).
+  // Static files only; no code runs. It is marked noindex so search engines skip it.
+  "$schema": "../api/node_modules/wrangler/config-schema.json",
+  "name": "25four-site-staging",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "staging.25four.com", "custom_domain": true }],
+  "assets": {
+    "directory": "../dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
