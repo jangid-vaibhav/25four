@@ -305,7 +305,8 @@ function forwardOrder(env: Env, row: OrderRow, customer: Customer, attempt: numb
     pickup_details: { pickup_type: 'seller', ...pickup(env) },
     return_details: { return_type: 'seller', ...place(env, 'RETURN') },
     product_details: items.map((item) => ({
-      sku_name: `${item.product} lamp · ${item.edition}`,
+      // Plain ASCII: Shadowfax's label printer garbles characters such as "·".
+      sku_name: `${item.product} lamp - ${item.edition}`,
       sku_id: item.sku,
       price: item.price,
       category: 'Home decor',
