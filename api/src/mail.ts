@@ -182,6 +182,51 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
   }
 }
 
+export type ShipmentStage = 'shipped' | 'out_for_delivery' | 'delivered'
+
+/** "Your lamp has shipped / is out for delivery / was delivered", with the tracking number. */
+export function shipmentEmail(env: Env, stage: ShipmentStage, order: { number: string; name: string; awb: string; link: string }): Email {
+  const firstName = order.name.trim().split(/\s+/)[0]
+  const copy = {
+    shipped: {
+      subject: `Your 25.four order ${order.number} has shipped`,
+      title: 'Your lamp is on its way',
+      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> has left our studio in Jaipur with our delivery partner, Shadowfax.`,
+      plain: `Order ${order.number} has left our studio in Jaipur with our delivery partner, Shadowfax.`,
+    },
+    out_for_delivery: {
+      subject: `Your 25.four order ${order.number} is out for delivery`,
+      title: 'Arriving today',
+      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> is out for delivery. The Shadowfax rider may call the phone number you gave us.`,
+      plain: `Order ${order.number} is out for delivery. The Shadowfax rider may call the phone number you gave us.`,
+    },
+    delivered: {
+      subject: `Your 25.four order ${order.number} was delivered`,
+      title: 'Delivered',
+      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> was delivered. We hope it brings warm light to your space. Care and warranty details are on our website.`,
+      plain: `Order ${order.number} was delivered. We hope it brings warm light to your space. Care and warranty details are on our website.`,
+    },
+  }[stage]
+  const preview = copy.plain
+  const body = [
+    heading(copy.title),
+    paragraph(`Hello ${escapeHtml(firstName)},`),
+    paragraph(copy.line),
+    paragraph(`Shadowfax tracking number: <strong style="color:#1d1d1f">${escapeHtml(order.awb)}</strong>`),
+    button(order.link, 'View your order'),
+    paragraph(`Questions? Reply to this email or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
+  ].join('\n')
+  return {
+    subject: copy.subject,
+    preview,
+    html: layout(env, preview, body, 'You received this email because you placed an order at 25four.com.'),
+    text: [
+      `Hello ${firstName},`, '', copy.plain, '', `Shadowfax tracking number: ${order.awb}`, '',
+      `View your order: ${order.link}`, '', 'Questions? Reply to this email or write to support@25four.com.', '', `25.four · ${BUSINESS_ADDRESS}`,
+    ].join('\n'),
+  }
+}
+
 /** Sends one email through Resend. In local development without a key it is logged instead. */
 export async function sendEmail(env: Env, to: string, email: Email): Promise<void> {
   if (env.SITE_ENV === 'staging') email = { ...email, subject: `[Staging] ${email.subject}` }

@@ -25,11 +25,30 @@ interface Order {
   paidAt: number | null
   invoiceNo: string | null
   paymentId: string | null
+  awb: string | null
+  shipmentStatus: string | null
+  shippedAt: number | null
+  deliveredAt: number | null
   customer: { email: string; phone: string; name: string; line1: string; line2: string; landmark: string; city: string; state: string; pin: string; gstin: string }
 }
 
 const STEPS = ['Placed', 'Paid', 'Packed', 'Shipped', 'Delivered']
-const stepIndex = (status: string) => ({ awaiting_payment: 0, paid: 1, packed: 2, shipped: 3, out_for_delivery: 3, delivered: 4 } as Record<string, number>)[status] ?? 1
+const stepIndex = (status: string) => ({ awaiting_payment: 0, paid: 1, packed: 2, ready_to_ship: 2, shipped: 3, out_for_delivery: 3, delivered: 4 } as Record<string, number>)[status] ?? 1
+
+/** The headline and line under it for each stage after payment. */
+function heading(o: Order): { title: string; lead: string } {
+  switch (o.status) {
+    case 'paid': return { title: 'Thank you, your order is confirmed', lead: `We have emailed a receipt to ${escapeHtml(o.customer.email)}. Each lamp is made by hand in Jaipur; we will email you when yours ships.` }
+    case 'ready_to_ship': return { title: 'Packed and waiting for pickup', lead: 'Your lamp is packed. Our delivery partner, Shadowfax, will collect it from our studio shortly; we will email you when it leaves.' }
+    case 'shipped': return { title: 'On its way', lead: 'Your lamp has left our studio in Jaipur with our delivery partner, Shadowfax.' }
+    case 'out_for_delivery': return { title: 'Out for delivery', lead: `The courier will call +91 ${escapeHtml(o.customer.phone)} when they are close.` }
+    case 'delivered': return { title: 'Delivered', lead: `Delivered${o.deliveredAt ? ` on ${formatDate(o.deliveredAt)}` : ''}. We hope it brings you warm evenings. If anything is not right, write to us within 7 days.` }
+    case 'returning': return { title: 'Coming back to us', lead: 'The courier could not deliver this parcel, so it is on its way back to our studio. We will write to you about delivering it again or a refund.' }
+    case 'returned': return { title: 'Returned to us', lead: 'The parcel came back to our studio. We will write to you about delivering it again or a refund.' }
+    case 'lost': return { title: 'We are looking into your delivery', lead: 'Our delivery partner has reported a problem with this parcel. We are on it and will write to you shortly.' }
+    default: return { title: 'Your order', lead: '' }
+  }
+}
 
 function address(c: Order['customer']): string {
   return [c.name, c.line1, c.line2, c.landmark && `Near ${c.landmark}`, `${c.city}, ${c.state} ${c.pin}`].filter(Boolean).map((l) => escapeHtml(l as string)).join('<br>')
@@ -65,16 +84,21 @@ function render(o: Order): void {
     return
   }
   const step = stepIndex(o.status)
+  const head = heading(o)
+  const tracking = o.awb && o.status !== 'ready_to_ship'
+    ? `<div><h2>Shipping</h2><p>Shadowfax${o.shippedAt ? ` · sent ${formatDate(o.shippedAt)}` : ''}<br><span class="muted">Tracking number ${escapeHtml(o.awb)}</span></p></div>`
+    : ''
   root.innerHTML = `
     <p class="product-eyebrow">Order ${escapeHtml(o.number)}</p>
-    <h1>${o.status === 'paid' ? 'Thank you, your order is confirmed' : 'Your order'}</h1>
-    <p class="lead">${o.status === 'paid' ? `We have emailed a receipt to ${escapeHtml(o.customer.email)}. Each lamp is made by hand in Jaipur; we will email you when yours ships.` : ''}</p>
-    <ol class="order-steps" aria-label="Order progress">${STEPS.map((s, i) => `<li class="${i <= step ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${s}</li>`).join('')}</ol>
+    <h1>${head.title}</h1>
+    <p class="lead">${head.lead}</p>
+    ${['returning', 'returned', 'lost'].includes(o.status) ? '' : `<ol class="order-steps" aria-label="Order progress">${STEPS.map((s, i) => `<li class="${i <= step ? 'done' : ''}" ${i === step ? 'aria-current="step"' : ''}>${s}</li>`).join('')}</ol>`}
     <section class="order-summary order-detail" aria-label="Items">${itemsTable(o)}</section>
     <div class="order-facts">
       <div><h2>Delivering to</h2><p>${address(o.customer)}</p></div>
       <div><h2>Contact</h2><p>${escapeHtml(o.customer.email)}<br>+91 ${escapeHtml(o.customer.phone)}</p></div>
       <div><h2>Paid</h2><p>${o.paidAt ? formatDate(o.paidAt) : ''}<br><span class="muted">Payment ${escapeHtml(o.paymentId ?? '')}</span></p></div>
+      ${tracking}
     </div>
     <p class="order-actions">
       ${o.invoiceNo ? '<button type="button" class="btn-secondary" id="show-invoice">Invoice</button>' : ''}

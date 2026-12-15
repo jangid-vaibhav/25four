@@ -10,6 +10,7 @@
 
 import { MAX_QTY_PER_LINE, findSku, shippingFor } from '../../shared/catalogue'
 import { randomToken, safeEqual } from './crypto'
+import { cachedDeliverable } from './shadowfax'
 import { flushOutbox, paidStatements, releaseStock, reserveStock } from './inventory'
 import { HttpError, assertSameSitePost, clientIp, isAdmin, json, now, readJson, type Env } from './http'
 import { orderConfirmationEmail, sendEmail } from './mail'
@@ -44,7 +45,7 @@ export interface Customer {
 
 export interface OrderItem { sku: string; product: string; edition: string; qty: number; price: number }
 
-interface OrderRow {
+export interface OrderRow {
   number: string
   token_salt: string
   user_id: string | null
@@ -61,6 +62,12 @@ interface OrderRow {
   created_at: number
   expires_at: number
   paid_at: number | null
+  awb: string | null
+  shipment_status: string | null
+  shipment_updated_at: number | null
+  shipped_at: number | null
+  delivered_at: number | null
+  ship_attempts: number
 }
 
 // ---------- validation ----------
@@ -145,12 +152,12 @@ export async function orderLink(env: Env, row: Pick<OrderRow, 'number' | 'token_
   return `${env.SITE_ORIGIN}/order/?n=${row.number}&t=${await orderToken(env, row.number, row.token_salt)}`
 }
 
-async function logEvent(env: Env, number: string, type: string, detail?: string): Promise<void> {
+export async function logEvent(env: Env, number: string, type: string, detail?: string): Promise<void> {
   await env.DB.prepare('INSERT INTO order_events (number, at, type, detail) VALUES (?, ?, ?, ?)')
     .bind(number, now(), type, detail ?? null).run()
 }
 
-async function loadOrder(env: Env, number: unknown): Promise<OrderRow> {
+export async function loadOrder(env: Env, number: unknown): Promise<OrderRow> {
   if (typeof number !== 'string' || !/^25F\d{5,9}$/.test(number)) throw new HttpError(404, 'order_not_found')
   const row = await env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(number).first<OrderRow>()
   if (!row) throw new HttpError(404, 'order_not_found')
@@ -238,6 +245,8 @@ export async function createOrder(env: Env, request: Request): Promise<Response>
   const body = await readJson<Record<string, unknown>>(request)
   const { items, subtotal, shipping, total } = priceItems(body.items)
   const customer = customerFrom(body)
+  // Refuse PIN codes Shadowfax says it cannot deliver to (unknown counts as yes).
+  if ((await cachedDeliverable(env, customer.pin)) === false) throw new HttpError(400, 'pin_not_serviceable')
   const user = await currentUser(env, request)
 
   const counter = await env.DB.prepare("UPDATE counters SET value = value + 1 WHERE name = 'order' RETURNING value").first<{ value: number }>()
@@ -342,7 +351,7 @@ export async function getOrder(env: Env, request: Request, number: string): Prom
   return json({ order: await orderView(env, row, true) })
 }
 
-async function orderView(env: Env, row: OrderRow, withCustomer: boolean) {
+export async function orderView(env: Env, row: OrderRow, withCustomer: boolean) {
   const t = now()
   const customer = withCustomer ? (JSON.parse(await (await keys(env)).decrypt(row.customer_enc)) as Customer) : undefined
   return {
@@ -356,6 +365,10 @@ async function orderView(env: Env, row: OrderRow, withCustomer: boolean) {
     paidAt: row.paid_at,
     invoiceNo: row.invoice_no,
     paymentId: row.rzp_payment_id,
+    awb: row.awb,
+    shipmentStatus: row.shipment_status,
+    shippedAt: row.shipped_at,
+    deliveredAt: row.delivered_at,
     customer,
   }
 }
@@ -374,7 +387,7 @@ export async function myOrders(env: Env, request: Request): Promise<Response> {
 
 // ---------- admin ----------
 
-async function requireAdmin(env: Env, request: Request): Promise<void> {
+export async function requireAdmin(env: Env, request: Request): Promise<void> {
   const user = await currentUser(env, request)
   if (!user) throw new HttpError(401, 'signed_out')
   if (!isAdmin(env, user.email)) throw new HttpError(403, 'not_admin')

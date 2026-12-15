@@ -42,7 +42,7 @@ export const kaman: Product = {
   summary: 'A table lamp named after Rajasthani arches: four identical forms around one centre, 3D printed in Jaipur.',
   gstRate: 18,
   hsn: '9405',
-  shipping: { weightG: 900, lengthMm: 240, widthMm: 240, heightMm: 200 },
+  shipping: { weightG: 1000, lengthMm: 203, widthMm: 203, heightMm: 203 },
   specs: [
     ['Model', '25F-KAM-01'],
     ['Dimensions', '160 (H) × 200 (W) mm'],
