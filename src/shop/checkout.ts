@@ -21,7 +21,7 @@ const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Prad
 const FIELD_FOR: Record<string, string> = {
   invalid_email: 'email', invalid_phone: 'phone', missing_name: 'name', invalid_name: 'name', missing_line1: 'line1', invalid_line1: 'line1',
   invalid_line2: 'line2', invalid_landmark: 'landmark', missing_city: 'city', invalid_city: 'city', missing_state: 'state', invalid_state: 'state',
-  invalid_pin: 'pin', invalid_gstin: 'gstin',
+  invalid_pin: 'pin', pin_not_serviceable: 'pin', invalid_gstin: 'gstin',
 }
 
 interface Details { email: string; phone: string; name: string; line1: string; line2: string; landmark: string; city: string; state: string; pin: string; gstin: string }
@@ -80,6 +80,7 @@ function render(): void {
             </select>
           </div>
         </div>
+        <p class="pin-status" id="pin-status" aria-live="polite"></p>
         <details class="gst-box" ${d.gstin ? 'open' : ''}>
           <summary>Add a GSTIN for a business invoice</summary>
           ${field('gstin', 'GSTIN', 'maxlength="15" autocapitalize="characters" spellcheck="false"', d.gstin ?? '')}
@@ -104,6 +105,9 @@ function render(): void {
 
   const form = root.querySelector('form') as HTMLFormElement
   form.addEventListener('submit', (e) => { e.preventDefault(); void pay(form) })
+  const pinInput = form.querySelector('#pin') as HTMLInputElement
+  pinInput.addEventListener('input', () => void checkPin(form))
+  if (pinInput.value) void checkPin(form)
   if (!d.email) void prefillFromAccount(form)
 }
 
@@ -146,12 +150,44 @@ function localProblem(d: Details): string | null {
   return null
 }
 
+/** Whether Shadowfax delivers to each PIN asked about: true, false, or null when the check could not run. */
+const pinAnswers = new Map<string, Promise<boolean | null>>()
+
+function deliverable(pin: string): Promise<boolean | null> {
+  let answer = pinAnswers.get(pin)
+  if (!answer) {
+    answer = api<{ deliverable: boolean | null }>(`/shop/pincode/${pin}`).then((r) => r.deliverable, () => null)
+    pinAnswers.set(pin, answer)
+  }
+  return answer
+}
+
+async function checkPin(form: HTMLFormElement): Promise<boolean | null> {
+  const status = form.querySelector('#pin-status') as HTMLElement
+  const input = form.querySelector('#pin') as HTMLInputElement
+  const pin = input.value.trim()
+  if (!/^[1-9]\d{5}$/.test(pin)) { status.textContent = ''; status.className = 'pin-status'; return null }
+  const answer = await deliverable(pin)
+  if (input.value.trim() !== pin) return answer // the customer has typed on
+  if (answer === false) {
+    status.textContent = errorMessage('pin_not_serviceable')
+    status.className = 'pin-status pin-status-no'
+    input.setAttribute('aria-invalid', 'true')
+  } else {
+    status.textContent = answer ? 'We deliver to this PIN code.' : ''
+    status.className = answer ? 'pin-status pin-status-yes' : 'pin-status'
+    input.removeAttribute('aria-invalid')
+  }
+  return answer
+}
+
 let started: { key: string; at: number; order: Started } | null = null
 
 async function pay(form: HTMLFormElement): Promise<void> {
   const details = readForm(form)
   const problem = localProblem(details)
   if (problem) return showError(form, problem)
+  if ((await checkPin(form)) === false) return showError(form, 'pin_not_serviceable')
 
   const remember = (form.querySelector('#remember') as HTMLInputElement).checked
   try {

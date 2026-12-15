@@ -17,6 +17,15 @@
 //   POST /razorpay/webhook                         -> Razorpay's signed payment events
 //   GET  /admin/orders            ?status=         -> orders (admin emails only)
 //   GET  /admin/orders/:number                     -> one order with its history
+//
+// Shipping (Shadowfax):
+//   GET  /shop/pincode/:pin                        -> { deliverable: true | false | null }
+//   POST /shadowfax/webhook                        -> Shadowfax status updates (token in Authorization)
+//   POST /admin/orders/:number/ship                -> book the pickup, get the AWB
+//   POST /admin/orders/:number/label               -> link to the printable label
+//   POST /admin/orders/:number/cancel-shipment     -> cancel a booking before pickup
+//   POST /admin/orders/:number/refresh-tracking    -> fetch the latest status now
+//   POST /admin/orders/:number/simulate-shipment   { event } -> staging only: play a status update
 
 import { checkUsage } from './usage'
 import { startEmailSignIn, verifyEmailSignIn } from './email'
@@ -26,6 +35,7 @@ import { reconcileUnsubscribes, updateMarketing } from './marketing'
 import { adminOrder, adminOrders, createOrder, getOrder, myOrders, razorpayWebhook, settleStaleOrders, verifyOrderPayment } from './orders'
 import { currentUser, endSession, purgeExpired } from './store'
 import { inventoryHousekeeping, stockStatus } from './inventory'
+import { cancelShipment, pincodeCheck, refreshTracking, shadowfaxWebhook, shipOrder, shippingLabel, simulateShipment, trackOpenShipments } from './shipping'
 
 async function route(env: Env, request: Request, ctx: ExecutionContext): Promise<Response> {
   const { pathname } = new URL(request.url)
@@ -39,6 +49,9 @@ async function route(env: Env, request: Request, ctx: ExecutionContext): Promise
   }
 
   if (method === 'GET' && pathname === '/shop/stock') return stockStatus(env)
+  const pinPath = pathname.match(/^\/shop\/pincode\/(\d{6})$/)
+  if (method === 'GET' && pinPath) return pincodeCheck(env, pinPath[1])
+  if (method === 'POST' && pathname === '/shadowfax/webhook') return shadowfaxWebhook(env, request, ctx)
 
   if (method === 'POST' && pathname === '/auth/email/start') return startEmailSignIn(env, request)
   if (method === 'POST' && pathname === '/auth/email/verify') return verifyEmailSignIn(env, request, ctx)
@@ -57,6 +70,15 @@ async function route(env: Env, request: Request, ctx: ExecutionContext): Promise
   if (method === 'GET' && pathname === '/admin/orders') return adminOrders(env, request)
   const adminPath = pathname.match(/^\/admin\/orders\/(25F\d{5,9})$/)
   if (method === 'GET' && adminPath) return adminOrder(env, request, adminPath[1])
+  const shipPath = pathname.match(/^\/admin\/orders\/(25F\d{5,9})\/(ship|label|cancel-shipment|refresh-tracking|simulate-shipment)$/)
+  if (method === 'POST' && shipPath) {
+    const [, number, action] = shipPath
+    if (action === 'ship') return shipOrder(env, request, number)
+    if (action === 'label') return shippingLabel(env, request, number)
+    if (action === 'cancel-shipment') return cancelShipment(env, request, number)
+    if (action === 'refresh-tracking') return refreshTracking(env, request, ctx, number)
+    return simulateShipment(env, request, ctx, number)
+  }
 
   if (method === 'POST' && pathname === '/auth/logout') {
     assertSameSitePost(env, request)
@@ -96,7 +118,10 @@ export default {
     return securityHeaders(response)
   },
 
-  async scheduled(_controller, env, ctx): Promise<void> {
+  // Runs every six hours: shipment tracking each time, the rest once a day (the 03:17 UTC run).
+  async scheduled(controller, env, ctx): Promise<void> {
+    await trackOpenShipments(env, ctx).catch((error) => console.error('Shipment tracking failed', error))
+    if (new Date(controller.scheduledTime).getUTCHours() !== 3) return
     await purgeExpired(env)
     await settleStaleOrders(env, ctx).catch((error) => console.error('Settling stale orders failed', error))
     await inventoryHousekeeping(env).catch((error) => console.error('Inventory housekeeping failed', error))
