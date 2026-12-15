@@ -184,6 +184,7 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
 
 /** Sends one email through Resend. In local development without a key it is logged instead. */
 export async function sendEmail(env: Env, to: string, email: Email): Promise<void> {
+  if (env.SITE_ENV === 'staging') email = { ...email, subject: `[Staging] ${email.subject}` }
   if (!env.RESEND_API_KEY) {
     if (env.DEV_MODE === '1') {
       console.log(`[dev] email to ${to}: ${email.subject}\n${email.text}`)

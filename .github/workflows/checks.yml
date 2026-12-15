@@ -1,0 +1,43 @@
+name: Checks
+
+# Runs on every pull request. Main only accepts pull requests whose checks pass.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            api/package-lock.json
+      - name: Install (site)
+        run: npm ci
+      - name: Install (API)
+        run: npm ci
+        working-directory: api
+      - name: Lint
+        run: npm run lint
+      - name: Type-check the API
+        run: npm run typecheck
+        working-directory: api
+      - name: Build the site (includes type-check)
+        run: npm run build
+      - name: Bundle the API (dry run, nothing deployed)
+        run: npx wrangler deploy --dry-run --outdir ../.wrangler-check
+        working-directory: api
+        env:
+          WRANGLER_SEND_METRICS: 'false'

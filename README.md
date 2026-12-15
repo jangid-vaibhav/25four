@@ -2,6 +2,25 @@
 
 A full-width product experience for Kaman, the Bagru edition by 25.four. Built with React, TypeScript, Vite, Three.js, and React Three Fiber. Based on the supplied Figma screens, original vector artwork, packaging copy, and actual lamp STL.
 
+## How changes go live
+
+Nothing is pushed straight to `main`. Every change goes through a pull request:
+
+1. Work happens on a branch, and a pull request is opened against `main`.
+2. **Checks** (`.github/workflows/checks.yml`) lint, type-check and build the site and the API.
+3. **Deploy to staging** (`.github/workflows/staging.yml`) puts the pull request on the
+   staging copy and links it on the pull request:
+   - site: https://staging.25four.com (banner "STAGING", not indexed)
+   - API: https://api-staging.25four.com, with its own database (`25four-staging`,
+     orders numbered 25F9xxxx), Razorpay test keys, the Shadowfax staging token and the
+     "25.four inventory (staging)" sheet.
+4. Merging publishes it: `pages.yml` publishes 25four.com, and `production-api.yml`
+   applies database migrations and deploys https://api.25four.com.
+
+Production and staging Workers use the same secret names, each with its own values,
+set in Cloudflare (Workers & Pages → the Worker → Settings → Variables and Secrets).
+GitHub Actions needs one repository secret, `CLOUDFLARE_API_TOKEN`.
+
 ## Development
 
 Use Node.js 22.12+ or 24+.

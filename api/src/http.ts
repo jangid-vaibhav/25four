@@ -31,6 +31,8 @@ export interface Env {
   /** Inventory: the Google Sheet's ID (not secret) and the service account's JSON key (secret). */
   INVENTORY_SHEET_ID?: string
   GOOGLE_SA_JSON?: string
+  /** "staging" on the test copy (api-staging.25four.com): marks its emails. */
+  SITE_ENV?: string
   /** Local development only: a mock Google API to call instead of the real one. */
   GOOGLE_API?: string
   /** "1" only in local development: allows http origins and prints sign-in codes. */

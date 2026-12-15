@@ -38,5 +38,42 @@
   //   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (Razorpay Dashboard > Account & Settings > API Keys / Webhooks).
   // RAZORPAY_KEY_ID above is the public key ID (rzp_test_… now, rzp_live_… at launch).
   // ADMIN_EMAILS above lists the emails (comma-separated) that may open 25four.com/admin/.
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+
+  // Staging: a full test copy at https://api-staging.25four.com, with its own
+  // database, its own secrets (same names as above; Razorpay test keys and
+  // Shadowfax staging token always) and a test copy of the inventory sheet.
+  // Deployed by GitHub Actions for every pull request: `wrangler deploy --env staging`.
+  // Nothing here reaches real customers, real money or real pickups.
+  "env": {
+    "staging": {
+      "name": "25four-api-staging",
+      "workers_dev": false,
+      "routes": [{ "pattern": "api-staging.25four.com", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "25four-staging",
+          // Created 15 Dec 2026 (region: Asia-Pacific). Orders here are numbered 25F9xxxx.
+          "database_id": "b65fd38d-5df8-43cb-ac02-5464e4d2167e",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "triggers": { "crons": ["17 3 * * *"] },
+      "vars": {
+        "SITE_ENV": "staging",
+        "ADMIN_EMAILS": "25four.studio@gmail.com",
+        "RAZORPAY_KEY_ID": "rzp_test_UCN4RzfO0pL5kh",
+        // "25.four inventory (staging)", a copy of the real sheet with test stock.
+        "INVENTORY_SHEET_ID": "1ROwYB8LG_zAw2b_ztilE-6eyRlpeV_tKyJO1fQmu8Js",
+        "SITE_ORIGIN": "https://staging.25four.com",
+        "API_ORIGIN": "https://api-staging.25four.com",
+        "GOOGLE_CLIENT_ID": "955366887563-33dqbavorn4n9t6q0475qqavk0dhdftp.apps.googleusercontent.com",
+        "MAIL_FROM": "25.four staging <account@25four.com>",
+        "MAIL_REPLY_TO": "support@25four.com",
+        "CF_ACCOUNT_ID": "201fbf25a29dad59f8c413bdff1da021"
+      },
+      "observability": { "enabled": true }
+    }
+  }
 }
