@@ -4,7 +4,7 @@ import '../legal.css'
 import '../nav'
 import '../account.css'
 import './shop.css'
-import { MAX_QTY_PER_LINE, OFFER_LABEL, SHIPPING, kaman, onOffer, type Edition } from '../../shared/catalogue'
+import { MAX_QTY_PER_LINE, OFFER_LABEL, PAYMENTS_TEST_MODE, SHIPPING, kaman, onOffer, type Edition } from '../../shared/catalogue'
 import { addToBag, artwork, escapeHtml, formatRupees, priceBag, priceHtml } from './core'
 
 const root = document.getElementById('product') as HTMLElement
@@ -25,6 +25,7 @@ function render(): void {
       <p class="product-eyebrow">Table lamp</p>
       <h1>${escapeHtml(product.name)} <span>${escapeHtml(edition.name)}</span></h1>
       <p class="product-price">${priceHtml(edition)} <small>incl. all taxes</small></p>${onOffer(edition) && OFFER_LABEL ? `<p class="product-offer">${OFFER_LABEL} · save ${formatRupees(edition.mrp - edition.price)}</p>` : ''}
+      ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop is not open yet, and no real orders are taken.</p>' : ''}
       <p class="product-summary">${escapeHtml(product.summary)}</p>
 
       <fieldset class="edition-picker">

@@ -6,6 +6,7 @@ import '../legal.css'
 import '../nav'
 import '../account.css'
 import './shop.css'
+import { PAYMENTS_TEST_MODE } from '../../shared/catalogue'
 import { ApiError, api, artwork, clearBag, errorMessage, escapeHtml, formatRupees, priceBag, readBag } from './core'
 
 const root = document.getElementById('checkout') as HTMLElement
@@ -57,6 +58,7 @@ function render(): void {
     <div class="shop-columns">
       <form class="checkout-form account-form" novalidate>
         <div id="checkout-alert"></div>
+        ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop is not open yet. No real money is taken: pay with a Razorpay test card, and no lamp is sent.</p>' : ''}
         <h2>Contact</h2>
         <div class="field-row">
           ${field('email', 'Email', 'type="email" autocomplete="email" required maxlength="254"', d.email ?? '', 'For your receipt and delivery updates.')}

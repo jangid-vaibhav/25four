@@ -63,6 +63,12 @@ export const kaman: Product = {
 
 export const products: Product[] = [kaman]
 
+/**
+ * True while Razorpay uses test keys: the shop shows a notice that no real
+ * money is taken. Set false when the Worker switches to rzp_live_ keys.
+ */
+export const PAYMENTS_TEST_MODE = true
+
 /** Label shown next to a price below the MRP. Set '' to hide it. */
 export const OFFER_LABEL = 'Introductory price'
 
