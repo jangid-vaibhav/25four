@@ -62,7 +62,7 @@ const googleUrl = () => `${API}/auth/google/start?return=/account/&news=${wantsN
 function showSignIn(error: string | null = null, email = ''): void {
   heading.textContent = 'Sign in'
   root.innerHTML = `
-    <p class="lead">Sign in to view and track your orders.</p>
+    <p class="lead">Your orders, from checkout to doorstep.</p>
     ${alertBox(error)}
     <a class="btn-google" id="google" href="${googleUrl()}">${GOOGLE_LOGO}<span>Continue with Google</span></a>
     <p class="account-or"><span>or</span></p>

@@ -12,7 +12,7 @@ export interface Edition {
   name: string
   /** Ink colour of the edition, used for swatches and placeholder artwork. */
   color: string
-  /** One or two plain lines about this edition: shown on the home page and the product page. */
+  /** One short line about this edition: shown on the home page and the product page. */
   note: string
   /** Selling price: whole rupees, GST included. This is what is charged. */
   price: number
@@ -41,7 +41,7 @@ export const kaman: Product = {
   id: 'kaman',
   name: 'Kaman',
   model: '25F-KAM-01',
-  summary: 'Four arches around a single light. Sized for a bedside or a desk.',
+  summary: 'The Rajasthani arch, scaled to 160 mm and set around a warm light.',
   gstRate: 18,
   hsn: '9405',
   shipping: { weightG: 1000, lengthMm: 203, widthMm: 203, heightMm: 203 },
@@ -54,12 +54,12 @@ export const kaman: Product = {
     ['Power', '220–240V AC, 50Hz'],
   ],
   editions: [
-    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'Deep indigo and white, the colours of Bagru block printing.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'A softer blue. Named after Pipar, where cloth is block printed and dyed in indigo.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: 'Slate blue. Named after Kota, home of the blue-grey stone that carries its name.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'Muted green. Named after Sikar, in the painted-haveli country of Shekhawati.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'Desert ochre. Named after Barmer, in the Thar.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: 'Terracotta. Named after Sanganer, known for its fine floral block prints.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'Indigo, as Bagru prints it.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'Blue, for the dyers of Pipar.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: 'The blue-grey of Kota stone.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'Green, for the painted havelis of Sikar.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'The ochre of the Thar.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: 'Terracotta, for the printers of Sanganer.', price: 1599, mrp: 1999, onSale: true },
   ],
 }
 

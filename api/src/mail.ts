@@ -99,7 +99,7 @@ export function welcomeEmail(env: Env, name: string | null): Email {
   const body = [
     heading('Welcome to 25.four'),
     paragraph(greeting),
-    paragraph("Thank you for creating an account. Kaman, our first lamp, is ready when you are."),
+    paragraph("Thank you for creating an account. Kaman, a lamp drawn from the Rajasthani arch, is where we begin."),
     paragraph('You can see your orders and follow deliveries from your account.'),
     button(account, 'Go to your account'),
     paragraph(`If you have a question, just reply to this email, or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
@@ -111,7 +111,7 @@ export function welcomeEmail(env: Env, name: string | null): Email {
     text: [
       firstName ? `Hello ${firstName},` : 'Hello,',
       '',
-      "Thank you for creating an account. Kaman, our first lamp, is ready when you are.",
+      "Thank you for creating an account. Kaman, a lamp drawn from the Rajasthani arch, is where we begin.",
       '',
       'You can see your orders and follow deliveries from your account:',
       account,
@@ -152,9 +152,9 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
     row('Total (incl. all taxes)', rupees(order.total), true) +
     `</table></td></tr>`
   const body = [
-    heading('Thank you for your order'),
+    heading('It’s yours'),
     paragraph(`Hello ${escapeHtml(firstName)},`),
-    paragraph(`We have received your payment for order <strong style="color:#1d1d1f">${order.number}</strong>. We'll email you again when your lamp ships.`),
+    paragraph(`Thank you. We have received your payment for order <strong style="color:#1d1d1f">${order.number}</strong>. We'll email you again when your lamp ships.`),
     summary,
     button(order.link, 'View your order'),
     paragraph(`Your invoice is on the order page. Questions? Reply to this email or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
@@ -166,7 +166,7 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
     text: [
       `Hello ${firstName},`,
       '',
-      `We have received your payment for order ${order.number}. We'll email you again when it ships.`,
+      `Thank you. We have received your payment for order ${order.number}. We'll email you again when it ships.`,
       '',
       ...order.items.map((item) => `${item.product} · ${item.edition}${item.qty > 1 ? ` × ${item.qty}` : ''}: ${rupees(item.price * item.qty)}`),
       `Subtotal: ${rupees(order.subtotal)}`,

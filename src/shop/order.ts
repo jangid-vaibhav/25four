@@ -38,7 +38,7 @@ const stepIndex = (status: string) => ({ awaiting_payment: 0, paid: 1, packed: 2
 /** The headline and line under it for each stage after payment. */
 function heading(o: Order): { title: string; lead: string } {
   switch (o.status) {
-    case 'paid': return { title: 'Thank you. Your order is confirmed', lead: `We've emailed the details to ${escapeHtml(o.customer.email)}. We'll write again when your lamp ships.` }
+    case 'paid': return { title: 'It\'s yours', lead: `Your order is confirmed and the details are in your inbox at ${escapeHtml(o.customer.email)}. We'll write again when it ships.` }
     case 'ready_to_ship': return { title: 'Packed', lead: 'Your lamp is packed and ready for Shadowfax to collect. We\'ll email you when it leaves.' }
     case 'shipped': return { title: 'On its way', lead: 'Your lamp has left Jaipur with Shadowfax. The tracking number is below.' }
     case 'out_for_delivery': return { title: 'Out for delivery', lead: `The courier will call +91 ${escapeHtml(o.customer.phone)} when they're close.` }

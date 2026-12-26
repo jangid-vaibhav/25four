@@ -96,7 +96,7 @@ const kamanEditions: KamanEdition[] = [
 ]
 
 const chapters = [
-  { label: 'MAKING', title: <>One arch,<br />four times.</>, body: 'In Rajasthan, the arch frames doorways, windows and courtyards. Kaman sets four of them around a single light, 3D printed in layers 0.24 mm high.' },
+  { label: 'MAKING', title: <>From palace<br />to bedside.</>, body: 'The arch has long belonged to Rajasthan’s grandest buildings. Kaman brings it down to 160 mm and turns it four times around a light.' },
   { label: 'COLOUR', title: null, body: null },
 ]
 
@@ -522,7 +522,7 @@ function App() {
               <HeroArtwork ready={modelReady} color={selectedEdition.color} />
               <div className="hero-type" style={{ opacity: heroOpacity }}>
                 <div className="hero-lockup">
-                  <p className="hero-poem"><span>The arch,</span><span>switched on.</span></p>
+                  <p className="hero-poem"><span>Architecture</span><span>at arm’s reach.</span></p>
                   <h1 className="product-title" id="product-title">KAMAN</h1>
                   <div className="landing-bottom"><a className="discover-link" href="#making" title="Discover Kaman" aria-label="Discover Kaman" onClick={(event) => { event.preventDefault(); goToChapter(0) }}><ArrowDown size={22} /></a></div>
                 </div>
@@ -552,7 +552,7 @@ function App() {
         <section className="details-section" id="details" aria-labelledby="details-title">
           <div className="details-inner">
           <div className="details-heading"><h2 id="details-title"><span>KAMAN</span><br /><strong>{selectedEdition.name.toUpperCase()}</strong></h2><div className="technical-drawing"><img src={`${assetBase}lamp-drawing.svg`} alt="Kaman table lamp, in outline" /></div></div>
-          <div className="details-content"><h3>Specifications</h3><dl>{kaman.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
+          <div className="details-content"><h3>Details</h3><dl>{kaman.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
           </div>
         </section>
       </main>
