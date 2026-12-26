@@ -63,7 +63,30 @@ a:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
   width: min(calc(100% - 48px), 960px); margin: 0 auto;
   padding-block: max(var(--header-inset), env(safe-area-inset-top)) var(--header-inset);
   font-family: var(--logo); color: var(--header-ink, var(--heading));
+  /* Sticks to the top. Spacious at the top of the page; once the page
+     scrolls (nav.ts adds .is-stuck) it slims down to a compact bar. */
+  position: sticky; top: 0; z-index: 10;
+  transition: padding-block .25s ease, margin-bottom .25s ease;
 }
+/* Frosted bar, full width behind the 960px column: translucent white with a
+   blur, after Apple's bars. */
+.legal-header::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 calc((100% - 100vw) / 2);
+  background: rgb(255 255 255 / .72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  transition: box-shadow .25s ease;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .legal-header::before { background: rgb(255 255 255 / .96); }
+}
+/* The margin makes up the height the bar loses, so the page does not jump. */
+.legal-header.is-stuck { padding-block: max(10px, env(safe-area-inset-top)) 10px; margin-bottom: calc(2 * var(--header-inset) - 20px); }
+.legal-header.is-stuck::before { box-shadow: 0 1px 0 rgb(0 0 0 / .06); }
+@media (prefers-reduced-motion: reduce) { .legal-header, .legal-header::before { transition: none; } }
+/* The full-width background must not add a sideways scroll. */
+body { overflow-x: clip; }
+html { scroll-padding-top: 88px; }
 .wordmark { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; color: inherit; text-decoration: none; }
 .wordmark-symbol { display: block; width: 61px; height: 18px; color: var(--header-ink, var(--brand)); background: currentColor; mask: url('/studio-mark.svg') left top / contain no-repeat; -webkit-mask: url('/studio-mark.svg') left top / contain no-repeat; }
 .wordmark > span { font-size: 24px; font-weight: 300; line-height: 1; }
@@ -125,6 +148,8 @@ a:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 
 @media (max-width: 650px) {
   .legal-header { --header-inset: 35px; gap: 8px; }
+  .legal-header.is-stuck { padding-block: max(6px, env(safe-area-inset-top)) 6px; margin-bottom: calc(2 * var(--header-inset) - 12px); }
+  html { scroll-padding-top: 72px; }
   .wordmark { gap: 8px; }
   .wordmark-symbol { width: 43px; height: 13px; }
   .wordmark > span { font-size: 21px; }
