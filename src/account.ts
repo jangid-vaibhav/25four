@@ -186,7 +186,7 @@ function showAccount(user: User): void {
   })
 }
 
-const ORDER_STATUS: Record<string, string> = { paid: 'Confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' }
+const ORDER_STATUS: Record<string, string> = { paid: 'Confirmed', packed: 'Packed', ready_to_ship: 'Packed', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', returning: 'Being returned', returned: 'Returned', lost: 'Delayed', cancelled: 'Cancelled', refunded: 'Refunded' }
 
 /** Orders placed while signed in, or as a guest with the same email. */
 async function showOrders(): Promise<void> {

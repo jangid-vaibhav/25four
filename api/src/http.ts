@@ -31,6 +31,17 @@ export interface Env {
   /** Inventory: the Google Sheet's ID (not secret) and the service account's JSON key (secret). */
   INVENTORY_SHEET_ID?: string
   GOOGLE_SA_JSON?: string
+  /** Shadowfax: API base URL (staging or production), our service tier, and two secrets: the API token and the token Shadowfax sends with status updates. */
+  SHADOWFAX_API?: string
+  SHADOWFAX_SERVICE?: string
+  SHADOWFAX_TOKEN?: string
+  SHADOWFAX_WEBHOOK_TOKEN?: string
+  SHADOWFAX_PICKUP_PINCODE?: string
+  SHADOWFAX_PICKUP_CITY?: string
+  SHADOWFAX_PICKUP_STATE?: string
+  SHADOWFAX_RETURN_PINCODE?: string
+  SHADOWFAX_RETURN_CITY?: string
+  SHADOWFAX_RETURN_STATE?: string
   /** "staging" on the test copy (api-staging.25four.com): marks its emails. */
   SITE_ENV?: string
   /** Local development only: a mock Google API to call instead of the real one. */

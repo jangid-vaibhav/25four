@@ -21,6 +21,28 @@ Production and staging Workers use the same secret names, each with its own valu
 set in Cloudflare (Workers & Pages → the Worker → Settings → Variables and Secrets).
 GitHub Actions needs one repository secret, `CLOUDFLARE_API_TOKEN`.
 
+## Shipping (Shadowfax)
+
+Prepaid orders only. The Worker talks to Shadowfax's forward-delivery API
+(`api/src/shadowfax.ts`, `api/src/shipping.ts`):
+
+- **Checkout** asks `GET /shop/pincode/:pin` whether Shadowfax delivers there, and
+  the server refuses an order to a PIN it cannot deliver to. If Shadowfax cannot be
+  reached, the order is let through.
+- **Admin → order → Ready to ship** books the pickup from the studio and stores the
+  AWB. **Print label** opens the PDF label (valid 2 days, until pickup). **Cancel
+  shipment** works until pickup and puts the order back in "To pack".
+- **Tracking** comes from Shadowfax's webhook (`POST /shadowfax/webhook`, with the
+  `SHADOWFAX_WEBHOOK_TOKEN` in its Authorization header), with a check every six
+  hours as a backstop and a **Refresh tracking** button. Status only moves forward,
+  and the customer gets one email each for shipped, out for delivery and delivered.
+- On staging, the admin page also has buttons that play Shadowfax updates, because
+  staging shipments never move.
+
+Secrets on each Worker: `SHADOWFAX_TOKEN` (the API token) and
+`SHADOWFAX_WEBHOOK_TOKEN` (any long random value, also entered in Shadowfax 360 →
+API Integration → Webhooks). Until `SHADOWFAX_TOKEN` is set, shipping stays off.
+
 ## Development
 
 Use Node.js 22.12+ or 24+.
