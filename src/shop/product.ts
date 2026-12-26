@@ -5,6 +5,7 @@ import '../nav'
 import '../account.css'
 import './shop.css'
 import { MAX_QTY_PER_LINE, OFFER_LABEL, PAYMENTS_TEST_MODE, SHIPPING, kaman, onOffer, type Edition } from '../../shared/catalogue'
+import { createEditionTheme } from '../editionTheme'
 import { addToBag, artwork, escapeHtml, fetchStock, formatRupees, priceBag, priceHtml, type StockStatus } from './core'
 
 const root = document.getElementById('product') as HTMLElement
@@ -19,6 +20,8 @@ const deliveryNote = SHIPPING.flat === 0
 
 function render(): void {
   document.title = `Buy Kaman ${edition.name} | 25.four`
+  // The header takes the chosen edition's ink, as on the Kaman page.
+  document.documentElement.style.setProperty('--header-ink', createEditionTheme(edition.color).ink)
   root.innerHTML = `
     <div class="product-media">${artwork(edition, 'shop-art-large')}</div>
     <div class="product-info">
