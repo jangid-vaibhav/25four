@@ -2,9 +2,8 @@
    and account.css. Same type and colours as the rest of the site: Platypi
    headings, Mulish text, neutral greys, terracotta only for actions. */
 
-.legal-main.shop-wide { width: min(100% - 48px, 1080px); }
-.legal-header:has(+ .shop-wide), body:has(.shop-wide) .legal-header { padding-inline: max(24px, calc((100% - 1080px) / 2)); }
-body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 1080px); }
+.legal-main.shop-wide { width: min(100% - 48px, 960px); }
+body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 960px); }
 .legal-main.shop h2 { border-top: 0; padding-top: 0; margin: 32px 0 12px; }
 .muted { color: var(--muted); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -13,12 +12,6 @@ body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 1080px); }
 .legal-main a.btn-secondary { color: var(--heading); text-decoration: none; }
 
 /* Bag count on the header icon. */
-.header-bag { position: relative; }
-.bag-count {
-  position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px;
-  border-radius: 999px; background: var(--brand-text); color: #fff;
-  font: 700 10px/17px var(--body); text-align: center;
-}
 
 /* Placeholder artwork until photos: the Kaman arches in the edition's ink. */
 .shop-art { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: color-mix(in srgb, var(--ink) 9%, #f7f6f4); }
@@ -224,7 +217,7 @@ body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 1080px); }
   .checkout .shop-columns .order-summary { order: 0; }
 }
 @media (max-width: 650px) {
-  .legal-main.shop-wide { width: min(100% - 32px, 1080px); }
+  .legal-main.shop-wide { width: min(100% - 48px, 960px); }
   .field-row, .field-row-3 { grid-template-columns: 1fr; }
   .legal-main .bag-line { grid-template-columns: 72px 1fr; }
   .bag-line .shop-art-thumb { width: 72px; }

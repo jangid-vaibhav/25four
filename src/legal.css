@@ -48,77 +48,43 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; 
 a:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 ::selection { background: var(--brand); color: #fff; }
 
-.legal-main, .legal-footer { width: min(100% - 48px, 760px); margin-inline: auto; }
-html { scroll-padding-top: 88px; }
+.legal-main, .legal-footer { width: min(100% - 48px, 960px); margin-inline: auto; }
+/* Reading pages keep a 760px measure, aligned with the header's left edge. */
+.legal-main:not(.shop-wide) > * { max-width: 760px; }
 
-/* Sticky frosted bar, after Apple's policy pages: translucent white with a
-   blur behind it and no dividing line. */
+/* Site header: the same on every page, measured from the Kaman page's header
+   (src/product.css .site-header): a 960px column, generous space above and
+   below, the studio mark at 61px and the logotype at 24px. Its colour is
+   --header-ink: neutral with a terracotta mark by default; the Kaman buying
+   page sets it to the chosen edition's ink, as the Kaman page does. */
 .legal-header {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 32px;
-  min-height: 64px; padding: 0 max(24px, calc((100% - 760px) / 2));
-  background: rgb(255 255 255 / .72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  --header-inset: max(37.82px, 6.1svh);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: min(calc(100% - 48px), 960px); margin: 0 auto;
+  padding-block: max(var(--header-inset), env(safe-area-inset-top)) var(--header-inset);
+  font-family: var(--logo); color: var(--header-ink, var(--heading));
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .legal-header { background: rgb(255 255 255 / .96); }
-}
-.legal-header nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; margin-left: auto; }
-
-/* Account, bag and (on phones) menu icons, top right, as on Nothing and Apple. */
-.header-actions { display: flex; align-items: center; gap: 4px; margin: 0 -10px 0 -12px; }
-.header-account, .header-bag { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--heading); transition: background-color .15s; }
-.header-account:hover, .header-bag:hover { background: rgb(0 0 0 / .05); }
-.header-account:focus-visible, .header-bag:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
-.header-account[aria-current='page'], .header-bag[aria-current='page'] { color: var(--brand); }
-/* Icons sized to the logo: the glyphs sit at about the height of the wordmark. */
-.header-account svg, .header-bag svg { width: 19px; height: 19px; }
-.menu-toggle svg { width: 21px; height: 21px; }
-
-/* Phone menu, after Apple and Nothing: logo on the left, one menu button on
-   the right, and a full-screen list of large links. Icons are Phosphor Light. */
-.menu-toggle, .nav-account { display: none; }
-.menu-toggle {
-  place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0;
-  border: 0; border-radius: 50%; background: none; color: var(--heading); cursor: pointer;
-}
-.menu-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
-.menu-toggle .icon-close, .menu-open .menu-toggle .icon-open { display: none; }
-.menu-open .menu-toggle .icon-close { display: block; }
-
-@media (max-width: 650px) {
-  .js .legal-header { flex-wrap: nowrap; min-height: 56px; }
-  .js .header-actions { gap: 0; }
-  .js .menu-toggle { display: grid; }
-  .js .legal-header nav {
-    display: none; position: fixed; inset: 56px 0 0; z-index: 9;
-    flex-direction: column; flex-wrap: nowrap; gap: 0; margin: 0;
-    padding: 16px 24px max(32px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
-    background: #fff;
-  }
-  /* The blur would trap the fixed menu inside the bar, so the bar goes solid while it is open. */
-  .js .legal-header.menu-open { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .js .menu-open nav { display: flex; animation: menu-in .24s ease-out; }
-  .js .legal-header nav a { padding: 10px 0; font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1.25; color: var(--heading); }
-  .js .legal-header nav a[aria-current='page'] { text-decoration-thickness: 2px; text-underline-offset: 8px; }
-  .js .legal-header .nav-account {
-    display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--line);
-    font-family: var(--body); font-weight: 400; font-size: 17px;
-  }
-  .js .legal-header .nav-account[aria-current='page'] { color: var(--brand-text); text-decoration: none; }
-  .menu-locked { overflow: hidden; }
-}
-@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .js .menu-open nav { animation: none; } }
-.legal-header nav a { text-decoration: none; color: var(--muted); transition: color .15s; }
-.legal-header nav a:hover { color: var(--heading); }
-.legal-header nav a[aria-current='page'] { color: var(--heading); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-
-.wordmark { font-family: var(--logo); color: var(--heading); display: flex; align-items: center; gap: 14px; text-decoration: none; }
-.wordmark img { width: 44px; height: auto; display: block; }
-.wordmark span { font-size: 19px; font-weight: 300; line-height: 1; }
+.wordmark { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; color: inherit; text-decoration: none; }
+.wordmark-symbol { display: block; width: 61px; height: 18px; color: var(--header-ink, var(--brand)); background: currentColor; mask: url('/studio-mark.svg') left top / contain no-repeat; -webkit-mask: url('/studio-mark.svg') left top / contain no-repeat; }
+.wordmark > span { font-size: 24px; font-weight: 300; line-height: 1; }
 .wordmark b { font-weight: 700; }
+.header-actions { display: flex; align-items: center; gap: 4px; margin-right: -11px; }
+.header-link { display: flex; align-items: center; min-height: 44px; margin-right: 12px; font-size: 16px; color: inherit; text-decoration: none; }
+.header-link:hover, .header-link[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--header-ink, var(--brand)); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.header-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: inherit; transition: background-color .15s; }
+.header-icon:hover { background: rgb(0 0 0 / .05); }
+.header-icon:focus-visible, .header-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+.header-icon[aria-current='page'] { color: var(--header-ink, var(--brand)); }
+.header-icon svg { width: 22px; height: 22px; }
+.header-bag { position: relative; }
+.bag-count {
+  text-decoration: none;
+  position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px; background: var(--brand-text); color: #fff;
+  font: 700 10px/17px var(--body); text-align: center;
+}
+.header-secure { display: flex; align-items: center; gap: 8px; margin-right: 8px; font-size: 15px; color: var(--muted); }
+.header-secure svg { width: 18px; height: 18px; }
 
 .legal-main { padding: 56px 0 48px; font-size: 16px; line-height: 1.65; }
 .legal-main h1, .legal-main h2, .legal-main h3, .legal-main strong, .legal-main td:first-child { color: var(--heading); }
@@ -158,16 +124,15 @@ html { scroll-padding-top: 88px; }
 .legal-footer span { margin-left: auto; }
 
 @media (max-width: 650px) {
-  html:not(.js) { scroll-padding-top: 108px; }
-  html:not(.js) .legal-header { padding-block: 12px 4px; gap: 6px 32px; }
-  .wordmark img { width: 40px; }
-  .wordmark span { font-size: 18px; }
-  /* Without JavaScript the links stay as a scrolling row under the logo. */
-  html:not(.js) .header-actions { order: 1; margin-left: auto; }
-  html:not(.js) .legal-header nav { order: 2; margin-left: 0; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; font-size: 14px; white-space: nowrap; }
-  html:not(.js) .legal-header nav::-webkit-scrollbar { display: none; }
-  html:not(.js) .legal-header .nav-long { display: none; }
-  html:not(.js) .legal-header nav a { padding-block: 8px; }
+  .legal-header { --header-inset: 35px; gap: 8px; }
+  .wordmark { gap: 8px; }
+  .wordmark-symbol { width: 43px; height: 13px; }
+  .wordmark > span { font-size: 21px; }
+  .header-actions { gap: 0; }
+  .header-link { margin-right: 4px; }
+  .header-icon svg { width: 19px; height: 19px; }
+  .header-secure { font-size: 13px; gap: 6px; margin-right: 4px; }
+  .header-secure svg { width: 15px; height: 15px; }
   .legal-main { padding-top: 36px; }
   .legal-main h1 { font-size: 32px; }
   .legal-main .lead { font-size: 18px; }
