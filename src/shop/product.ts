@@ -25,8 +25,8 @@ function render(): void {
       <p class="product-eyebrow">Table lamp</p>
       <h1>${escapeHtml(product.name)} <span>${escapeHtml(edition.name)}</span></h1>
       <p class="product-price">${priceHtml(edition)} <small>incl. all taxes</small></p>${onOffer(edition) && OFFER_LABEL ? `<p class="product-offer">${OFFER_LABEL} · save ${formatRupees(edition.mrp - edition.price)}</p>` : ''}
-      ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop is not open yet, and no real orders are taken.</p>' : ''}
-      <p class="product-summary">${escapeHtml(product.summary)}</p>
+      ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop isn\'t open yet. Have a look around, but orders placed now aren\'t real.</p>' : ''}
+      <p class="product-summary">${escapeHtml(product.summary)}<br><br>${escapeHtml(edition.note)}</p>
       <p class="stock-note" aria-live="polite"></p>
 
       <fieldset class="edition-picker">
@@ -50,7 +50,7 @@ function render(): void {
       </div>
       <ul class="product-promises">
         <li>${deliveryNote}</li>
-        <li>Made by hand in Jaipur; ships in 3–5 working days.</li>
+        <li>Made in Jaipur. Ships in 3–5 working days.</li>
         <li><a href="/shipping-returns/">Shipping &amp; returns</a> · <a href="/warranty-care/">Warranty</a></li>
       </ul>
 
@@ -94,7 +94,7 @@ function applyStock(): void {
   })
   if (!s) return
   if (s.status === 'sold_out' || s.status === 'off') {
-    note.textContent = 'Sold out. Each lamp is made by hand; this edition will be back soon.'
+    note.textContent = 'Sold out for now. We print these in small batches, so check back soon.'
     note.classList.add('stock-out')
     buttons.forEach((b) => { b.disabled = true })
     select.disabled = true

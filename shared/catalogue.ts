@@ -12,6 +12,8 @@ export interface Edition {
   name: string
   /** Ink colour of the edition, used for swatches and placeholder artwork. */
   color: string
+  /** One or two plain lines about this edition: shown on the home page and the product page. */
+  note: string
   /** Selling price: whole rupees, GST included. This is what is charged. */
   price: number
   /** Maximum retail price, GST included. Shown struck through when above `price`. */
@@ -39,25 +41,25 @@ export const kaman: Product = {
   id: 'kaman',
   name: 'Kaman',
   model: '25F-KAM-01',
-  summary: 'A table lamp named after Rajasthani arches: four identical forms around one centre, 3D printed in Jaipur.',
+  summary: 'A table lamp made from one arch, repeated four times around the light. Small enough for a bedside table.',
   gstRate: 18,
   hsn: '9405',
   shipping: { weightG: 1000, lengthMm: 203, widthMm: 203, heightMm: 203 },
   specs: [
     ['Model', '25F-KAM-01'],
-    ['Dimensions', '160 (H) × 200 (W) mm'],
-    ['Material', 'Polylactic Acid (PLA)'],
-    ['Production', '3D printed'],
-    ['Light colour', '3000K / warm white'],
-    ['Power supply', '220–240V AC, 50Hz'],
+    ['Size', '160 mm high, 200 mm wide'],
+    ['Material', 'PLA, a plant-based plastic'],
+    ['Made', '3D printed in Jaipur, India'],
+    ['Light', 'Warm white, 3000K'],
+    ['Power', '220–240V AC, 50Hz'],
   ],
   editions: [
-    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'Indigo base, white shade. These are the colours of Bagru, a town near Jaipur known for its block printing.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'A lighter, dustier blue. Pipar is a small town near Jodhpur where cloth is still block printed and dyed with indigo.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: "Grey-blue, like the Kota stone on floors all over Rajasthan. You've probably walked on it.", price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'A muted green. Sikar is in Shekhawati, where the old havelis are painted inside and out.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'Ochre. Barmer is out west in the Thar desert, where most things are roughly this colour.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: "Terracotta. If you've flown into Jaipur, you've landed in Sanganer. The town is better known for its block printing.", price: 1599, mrp: 1999, onSale: true },
   ],
 }
 

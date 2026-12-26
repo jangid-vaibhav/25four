@@ -38,14 +38,14 @@ const stepIndex = (status: string) => ({ awaiting_payment: 0, paid: 1, packed: 2
 /** The headline and line under it for each stage after payment. */
 function heading(o: Order): { title: string; lead: string } {
   switch (o.status) {
-    case 'paid': return { title: 'Thank you, your order is confirmed', lead: `We have emailed a receipt to ${escapeHtml(o.customer.email)}. Each lamp is made by hand in Jaipur; we will email you when yours ships.` }
-    case 'ready_to_ship': return { title: 'Packed and waiting for pickup', lead: 'Your lamp is packed. Our delivery partner, Shadowfax, will collect it from our studio shortly; we will email you when it leaves.' }
-    case 'shipped': return { title: 'On its way', lead: 'Your lamp has left our studio in Jaipur with our delivery partner, Shadowfax.' }
-    case 'out_for_delivery': return { title: 'Out for delivery', lead: `The courier will call +91 ${escapeHtml(o.customer.phone)} when they are close.` }
-    case 'delivered': return { title: 'Delivered', lead: `Delivered${o.deliveredAt ? ` on ${formatDate(o.deliveredAt)}` : ''}. We hope it brings you warm evenings. If anything is not right, write to us within 7 days.` }
-    case 'returning': return { title: 'Coming back to us', lead: 'The courier could not deliver this parcel, so it is on its way back to our studio. We will write to you about delivering it again or a refund.' }
-    case 'returned': return { title: 'Returned to us', lead: 'The parcel came back to our studio. We will write to you about delivering it again or a refund.' }
-    case 'lost': return { title: 'We are looking into your delivery', lead: 'Our delivery partner has reported a problem with this parcel. We are on it and will write to you shortly.' }
+    case 'paid': return { title: 'Thank you. Your order is in', lead: `We've emailed the details to ${escapeHtml(o.customer.email)}. We'll write again when your lamp ships.` }
+    case 'ready_to_ship': return { title: 'Packed', lead: 'Your lamp is boxed up and waiting for Shadowfax to collect it. We\'ll email you when it leaves.' }
+    case 'shipped': return { title: 'On its way', lead: 'Your lamp has left Jaipur with Shadowfax. The tracking number is below.' }
+    case 'out_for_delivery': return { title: 'Out for delivery', lead: `The courier will call +91 ${escapeHtml(o.customer.phone)} when they're close.` }
+    case 'delivered': return { title: 'Delivered', lead: `Delivered${o.deliveredAt ? ` on ${formatDate(o.deliveredAt)}` : ''}. Plug it in and switch it on. If it arrived damaged, tell us within 48 hours.` }
+    case 'returning': return { title: 'Coming back to us', lead: 'The courier couldn\'t deliver your lamp, so it\'s on its way back to our studio. We\'ll write to you about sending it again or refunding you.' }
+    case 'returned': return { title: 'Returned to us', lead: 'Your lamp is back at our studio. We\'ll write to you about sending it again or refunding you.' }
+    case 'lost': return { title: 'There\'s a problem with your delivery', lead: 'Shadowfax has reported a problem with your parcel. We\'re finding out what happened and will write to you.' }
     default: return { title: 'Your order', lead: '' }
   }
 }
@@ -70,16 +70,16 @@ function render(o: Order): void {
   if (o.status === 'awaiting_payment') {
     root.innerHTML = `
       <h1>Confirming your payment</h1>
-      <p class="lead">Order ${escapeHtml(o.number)}. This usually takes a few seconds; you can keep this page open.</p>
+      <p class="lead">Order ${escapeHtml(o.number)}. This usually takes a few seconds. Keep this page open.</p>
       <div class="order-progress-spinner" aria-hidden="true"></div>
-      <p class="account-fine">If you closed the payment window without paying, nothing has been charged and this order will lapse in 20 minutes. Your bag is still saved.</p>`
+      <p class="account-fine">If you closed the payment window without paying, you haven't been charged and this order will close in 20 minutes. Your bag is still saved.</p>`
     return
   }
   if (o.status === 'expired') {
     root.innerHTML = `
       <h1>Payment not received</h1>
-      <p class="lead">Order ${escapeHtml(o.number)} was not paid, so it has been closed. Nothing has been charged.</p>
-      <p>If money left your account, Razorpay returns it automatically within 5–7 working days. Write to <a href="mailto:support@25four.com">support@25four.com</a> with your order number if you need help.</p>
+      <p class="lead">Order ${escapeHtml(o.number)} wasn't paid for, so we've closed it.</p>
+      <p>If money left your account, Razorpay returns it automatically within 5–7 working days. If it doesn't show up, write to <a href="mailto:support@25four.com">support@25four.com</a> with your order number.</p>
       <p><a class="btn-primary btn-inline" href="/bag/">Back to your bag</a></p>`
     return
   }
