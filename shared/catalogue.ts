@@ -41,7 +41,7 @@ export const kaman: Product = {
   id: 'kaman',
   name: 'Kaman',
   model: '25F-KAM-01',
-  summary: 'A table lamp made from one arch, repeated four times around the light. Small enough for a bedside table.',
+  summary: 'Four arches around a single light. Sized for a bedside or a desk.',
   gstRate: 18,
   hsn: '9405',
   shipping: { weightG: 1000, lengthMm: 203, widthMm: 203, heightMm: 203 },
@@ -54,12 +54,12 @@ export const kaman: Product = {
     ['Power', '220–240V AC, 50Hz'],
   ],
   editions: [
-    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'Indigo base, white shade. These are the colours of Bagru, a town near Jaipur known for its block printing.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'A lighter, dustier blue. Pipar is a small town near Jodhpur where cloth is still block printed and dyed with indigo.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: "Grey-blue, like the Kota stone on floors all over Rajasthan. You've probably walked on it.", price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'A muted green. Sikar is in Shekhawati, where the old havelis are painted inside and out.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'Ochre. Barmer is out west in the Thar desert, where most things are roughly this colour.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: "Terracotta. If you've flown into Jaipur, you've landed in Sanganer. The town is better known for its block printing.", price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'Deep indigo and white, the colours of Bagru block printing.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'A softer blue. Named after Pipar, where cloth is block printed and dyed in indigo.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: 'Slate blue. Named after Kota, home of the blue-grey stone that carries its name.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'Muted green. Named after Sikar, in the painted-haveli country of Shekhawati.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'Desert ochre. Named after Barmer, in the Thar.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: 'Terracotta. Named after Sanganer, known for its fine floral block prints.', price: 1599, mrp: 1999, onSale: true },
   ],
 }
 

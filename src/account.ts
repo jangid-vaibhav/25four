@@ -62,7 +62,7 @@ const googleUrl = () => `${API}/auth/google/start?return=/account/&news=${wantsN
 function showSignIn(error: string | null = null, email = ''): void {
   heading.textContent = 'Sign in'
   root.innerHTML = `
-    <p class="lead">Sign in to see your orders and where they've got to.</p>
+    <p class="lead">Sign in to view and track your orders.</p>
     ${alertBox(error)}
     <a class="btn-google" id="google" href="${googleUrl()}">${GOOGLE_LOGO}<span>Continue with Google</span></a>
     <p class="account-or"><span>or</span></p>
@@ -151,12 +151,12 @@ function showAccount(user: User): void {
     <h2>Orders</h2>
     <div id="my-orders"><p class="account-loading">Loading your orders&hellip;</p></div>
     <h2>Emails from us</h2>
-    <p>We always email you about your orders. News is up to you:</p>
+    <p>We always email you about your orders. News is optional:</p>
     <label class="account-check">
       <input type="checkbox" id="marketing" ${user.marketing ? 'checked' : ''} />
       <span>Email me about new editions and stories from 25.four.</span>
     </label>
-    <p class="account-fine" id="marketing-status" aria-live="polite">We don't send many. Stop them here, or with the link in any of them.</p>
+    <p class="account-fine" id="marketing-status" aria-live="polite">Occasional emails. Unsubscribe here, or with the link in any of them.</p>
     <h2>Help</h2>
     <p>For anything about an order, a return or your data, write to <a href="mailto:support@25four.com">support@25four.com</a>.</p>
     <p><button class="btn-secondary" type="button" id="sign-out">Sign out</button></p>`
@@ -199,7 +199,7 @@ async function showOrders(): Promise<void> {
           <span><b>${o.number}</b> · ${new Date(o.createdAt * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
           <span>${o.items.map((i) => `Kaman ${escape(i.edition)}${i.qty > 1 ? ` × ${i.qty}` : ''}`).join(', ')}</span>
           <span>₹${o.total.toLocaleString('en-IN')} · ${ORDER_STATUS[o.status] ?? o.status}</span></a></li>`).join('')}</ul>`
-      : `<p>No orders yet. <a href="/shop/">See the lamps</a>.</p>`
+      : `<p>No orders yet. <a href="/shop/">Shop Kaman</a>.</p>`
   } catch {
     holder.innerHTML = "<p>We couldn't load your orders. Please refresh the page.</p>"
   }

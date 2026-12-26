@@ -25,7 +25,7 @@ function render(): void {
       <p class="product-eyebrow">Table lamp</p>
       <h1>${escapeHtml(product.name)} <span>${escapeHtml(edition.name)}</span></h1>
       <p class="product-price">${priceHtml(edition)} <small>incl. all taxes</small></p>${onOffer(edition) && OFFER_LABEL ? `<p class="product-offer">${OFFER_LABEL} · save ${formatRupees(edition.mrp - edition.price)}</p>` : ''}
-      ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop isn\'t open yet. Have a look around, but orders placed now aren\'t real.</p>' : ''}
+      ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop isn\'t open yet. Orders placed now will not be fulfilled.</p>' : ''}
       <p class="product-summary">${escapeHtml(product.summary)}<br><br>${escapeHtml(edition.note)}</p>
       <p class="stock-note" aria-live="polite"></p>
 
@@ -94,7 +94,7 @@ function applyStock(): void {
   })
   if (!s) return
   if (s.status === 'sold_out' || s.status === 'off') {
-    note.textContent = 'Sold out for now. We print these in small batches, so check back soon.'
+    note.textContent = 'Currently sold out. Please check back soon.'
     note.classList.add('stock-out')
     buttons.forEach((b) => { b.disabled = true })
     select.disabled = true

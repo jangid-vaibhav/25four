@@ -12,8 +12,8 @@ function render(): void {
   const { lines, subtotal, shipping, total } = priceBag()
   if (!lines.length) {
     root.innerHTML = `
-      <p class="lead">Nothing in here yet.</p>
-      <p><a class="btn-primary btn-inline" href="/shop/">See the lamps</a></p>`
+      <p class="lead">Your bag is empty.</p>
+      <p><a class="btn-primary btn-inline" href="/shop/">Shop Kaman</a></p>`
     return
   }
   root.innerHTML = `

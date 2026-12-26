@@ -80,7 +80,7 @@ npm run preview
 - `public/`: original downloaded Figma motifs, studio mark, and lamp drawing.
 - `CHECKLIST.md`: implementation progress and verification results.
 
-The first screen is a close-up of the central pavilion window, with the original staggered indigo-and-white motif texture at 10% opacity and the white KAMAN / BAGRU title. It reads "A table lamp made of arches, / from a small studio in Jaipur." The poem and title remain one balanced lockup. A matching static window poster appears while local assets load. The opening stays stationary until scrolling or tapping the down arrow; there is no timed autoplay. The 2.4-second opening transition zooms out the same architectural group around that window to reveal the complete castle. One persistent window outline and backing use the same vertex points and transform throughout; neither is replaced at the second section. Its texture scales with the window, rather than remaining fixed to the screen, then fades away before the complete facade appears. The previous shape-to-roof morph is removed. A full-width white header band keeps the drawing clear of navigation during the zoom.
+The first screen is a close-up of the central pavilion window, with the original staggered indigo-and-white motif texture at 10% opacity and the white KAMAN / BAGRU title. It reads "The arch, / switched on." The poem and title remain one balanced lockup. A matching static window poster appears while local assets load. The opening stays stationary until scrolling or tapping the down arrow; there is no timed autoplay. The 2.4-second opening transition zooms out the same architectural group around that window to reveal the complete castle. One persistent window outline and backing use the same vertex points and transform throughout; neither is replaced at the second section. Its texture scales with the window, rather than remaining fixed to the screen, then fades away before the complete facade appears. The previous shape-to-roof morph is removed. A full-width white header band keeps the drawing clear of navigation during the zoom.
 
 Only the central window texture and outline are visible in the stationary
 opening. Other facade lines stay hidden until the late zoom-out, where cached
@@ -320,8 +320,9 @@ repeated radially to make the shade; the Bagru edition's indigo and white are
 inspired by traditional Bagru block printing. The lamp itself is 3D printed in
 PLA. The page makes no claim that it is hand-block-printed or traditionally handmade.
 
-Write like the person who makes the lamp: short, plain sentences with one real
-detail in each. No slogans in threes, no "inspired by", no mood words standing in
+Write as an established product company, not a small studio: short, assured
+sentences with one real detail in each. No jokes or chatty asides, no "small
+studio" framing, no generic product descriptions. No slogans in threes, no "inspired by", no mood words standing in
 for facts, no em dashes. Say "3D printed in Jaipur", not "made by hand". Policy
 pages use the same plain voice, and only describe what the site can really do.
 

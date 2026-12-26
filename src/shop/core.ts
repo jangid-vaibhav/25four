@@ -97,14 +97,14 @@ window.addEventListener('storage', (event) => {
 // ---------- API ----------
 
 const MESSAGES: Record<string, string> = {
-  empty_bag: 'There is nothing in your bag.',
+  empty_bag: 'Your bag is empty.',
   unavailable_item: 'Something in your bag is no longer for sale. Please check your bag.',
   out_of_stock: 'A lamp in your bag has just sold out, or we have fewer left than you asked for. Please check your bag.',
   quantity_limit: `You can order up to ${MAX_QTY_PER_LINE} of each edition.`,
   invalid_email: 'Please enter a valid email address.',
   invalid_phone: 'Please enter a 10-digit Indian mobile number.',
   invalid_pin: 'Please enter a 6-digit PIN code.',
-  pin_not_serviceable: "We can't deliver to this PIN code yet. Check it's right, or write to support@25four.com and we'll see what we can do.",
+  pin_not_serviceable: "We can't deliver to this PIN code yet. Please check it, or write to support@25four.com for help.",
   shipment_refused: 'Shadowfax did not accept this shipment.',
   shipping_not_configured: 'Shipping is not set up on this server yet.',
   invalid_gstin: "That GSTIN doesn't look right. Check it, or leave it empty.",

@@ -38,13 +38,13 @@ const stepIndex = (status: string) => ({ awaiting_payment: 0, paid: 1, packed: 2
 /** The headline and line under it for each stage after payment. */
 function heading(o: Order): { title: string; lead: string } {
   switch (o.status) {
-    case 'paid': return { title: 'Thank you. Your order is in', lead: `We've emailed the details to ${escapeHtml(o.customer.email)}. We'll write again when your lamp ships.` }
-    case 'ready_to_ship': return { title: 'Packed', lead: 'Your lamp is boxed up and waiting for Shadowfax to collect it. We\'ll email you when it leaves.' }
+    case 'paid': return { title: 'Thank you. Your order is confirmed', lead: `We've emailed the details to ${escapeHtml(o.customer.email)}. We'll write again when your lamp ships.` }
+    case 'ready_to_ship': return { title: 'Packed', lead: 'Your lamp is packed and ready for Shadowfax to collect. We\'ll email you when it leaves.' }
     case 'shipped': return { title: 'On its way', lead: 'Your lamp has left Jaipur with Shadowfax. The tracking number is below.' }
     case 'out_for_delivery': return { title: 'Out for delivery', lead: `The courier will call +91 ${escapeHtml(o.customer.phone)} when they're close.` }
-    case 'delivered': return { title: 'Delivered', lead: `Delivered${o.deliveredAt ? ` on ${formatDate(o.deliveredAt)}` : ''}. Plug it in and switch it on. If it arrived damaged, tell us within 48 hours.` }
-    case 'returning': return { title: 'Coming back to us', lead: 'The courier couldn\'t deliver your lamp, so it\'s on its way back to our studio. We\'ll write to you about sending it again or refunding you.' }
-    case 'returned': return { title: 'Returned to us', lead: 'Your lamp is back at our studio. We\'ll write to you about sending it again or refunding you.' }
+    case 'delivered': return { title: 'Delivered', lead: `Delivered${o.deliveredAt ? ` on ${formatDate(o.deliveredAt)}` : ''}. If anything arrived damaged, tell us within 48 hours.` }
+    case 'returning': return { title: 'Coming back to us', lead: 'The courier couldn\'t deliver your lamp, so it\'s on its way back to us. We\'ll write to you about sending it again or refunding you.' }
+    case 'returned': return { title: 'Returned to us', lead: 'Your lamp has been returned to us. We\'ll write to you about sending it again or refunding you.' }
     case 'lost': return { title: 'There\'s a problem with your delivery', lead: 'Shadowfax has reported a problem with your parcel. We\'re finding out what happened and will write to you.' }
     default: return { title: 'Your order', lead: '' }
   }

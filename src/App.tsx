@@ -96,7 +96,7 @@ const kamanEditions: KamanEdition[] = [
 ]
 
 const chapters = [
-  { label: 'MAKING', title: <>One arch,<br />four times.</>, body: "Jaipur is full of arches. We took one, repeated it around a centre, and got a lampshade. It's 3D printed, so up close you can see the layers." },
+  { label: 'MAKING', title: <>One arch,<br />four times.</>, body: 'In Rajasthan, the arch frames doorways, windows and courtyards. Kaman sets four of them around a single light, 3D printed in layers 0.24 mm high.' },
   { label: 'COLOUR', title: null, body: null },
 ]
 
@@ -522,7 +522,7 @@ function App() {
               <HeroArtwork ready={modelReady} color={selectedEdition.color} />
               <div className="hero-type" style={{ opacity: heroOpacity }}>
                 <div className="hero-lockup">
-                  <p className="hero-poem"><span>A table lamp made of arches,</span><span>from a small studio in Jaipur.</span></p>
+                  <p className="hero-poem"><span>The arch,</span><span>switched on.</span></p>
                   <h1 className="product-title" id="product-title">KAMAN</h1>
                   <div className="landing-bottom"><a className="discover-link" href="#making" title="Discover Kaman" aria-label="Discover Kaman" onClick={(event) => { event.preventDefault(); goToChapter(0) }}><ArrowDown size={22} /></a></div>
                 </div>

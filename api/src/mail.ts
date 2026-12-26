@@ -99,7 +99,7 @@ export function welcomeEmail(env: Env, name: string | null): Email {
   const body = [
     heading('Welcome to 25.four'),
     paragraph(greeting),
-    paragraph("Thank you for creating an account. We're a small design studio in Jaipur, and Kaman is our first lamp."),
+    paragraph("Thank you for creating an account. Kaman, our first lamp, is ready when you are."),
     paragraph('You can see your orders and follow deliveries from your account.'),
     button(account, 'Go to your account'),
     paragraph(`If you have a question, just reply to this email, or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
@@ -111,7 +111,7 @@ export function welcomeEmail(env: Env, name: string | null): Email {
     text: [
       firstName ? `Hello ${firstName},` : 'Hello,',
       '',
-      "Thank you for creating an account. We're a small design studio in Jaipur, and Kaman is our first lamp.",
+      "Thank you for creating an account. Kaman, our first lamp, is ready when you are.",
       '',
       'You can see your orders and follow deliveries from your account:',
       account,
@@ -191,8 +191,8 @@ export function shipmentEmail(env: Env, stage: ShipmentStage, order: { number: s
     shipped: {
       subject: `Your 25.four order ${order.number} has shipped`,
       title: 'Your lamp is on its way',
-      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> has left our studio in Jaipur with Shadowfax.`,
-      plain: `Order ${order.number} has left our studio in Jaipur with Shadowfax.`,
+      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> has shipped with Shadowfax.`,
+      plain: `Order ${order.number} has shipped with Shadowfax.`,
     },
     out_for_delivery: {
       subject: `Your 25.four order ${order.number} is out for delivery`,
