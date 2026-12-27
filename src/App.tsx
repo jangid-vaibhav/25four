@@ -517,7 +517,7 @@ function App() {
       <main>
         <section className="experience" id="home" ref={story} data-guided={modelReady} aria-label={`Kaman, the ${selectedEdition.name} edition`}>
           <div className="experience-sticky" data-chapter={activeChapter + 1} data-returning={returningToMaking} data-presentation={entrance.toFixed(4)} data-view={entrance >= 0.99 ? 'story' : 'opening'} data-complete={complete} data-centered={centered} data-lit={lightOn} data-editions={showLampControls} data-identity-visible={showEditionIdentity} data-map-visible={showEditionMap} style={{ '--entrance': entrance } as CSSProperties}>
-            <header className="site-header"><Wordmark onHome={restartPresentation} /><div className="header-actions">{hasAdminHint() && <a className="header-link" href="/admin/">Orders</a>}<a className="header-link" href={`${assetBase}shop/kaman/?edition=${selectedEdition.id}`}>Buy <ArrowUpRight size={18} /></a><a className="header-icon" href="/account/" aria-label="Your account"><HeaderIcon d={USER_PATH} /></a><a className="header-icon header-bag" href="/bag/" aria-label="Bag"><HeaderIcon d={BAG_PATH} /></a></div></header>
+            <header className="site-header"><Wordmark onHome={restartPresentation} /><div className="header-actions">{hasAdminHint() && <a className="header-link" href="/admin/">Orders</a>}<a className="header-link" href={`${assetBase}shop/kaman/?edition=${selectedEdition.id}`}>Shop now <ArrowUpRight size={18} /></a><a className="header-icon" href="/account/" aria-label="Your account"><HeaderIcon d={USER_PATH} /></a><a className="header-icon header-bag" href="/bag/" aria-label="Bag"><HeaderIcon d={BAG_PATH} /></a></div></header>
             <section className="landing" aria-labelledby="product-title" inert={entrance > 0.6} style={{ visibility: entrance < 1 ? 'visible' : 'hidden' }}>
               <HeroArtwork ready={modelReady} color={selectedEdition.color} />
               <div className="hero-type" style={{ opacity: heroOpacity }}>
@@ -556,7 +556,7 @@ function App() {
           </div>
         </section>
       </main>
-      <footer className="site-footer"><Wordmark onHome={restartPresentation} /><nav className="footer-legal" aria-label="Policies"><a href={`${assetBase}shipping-returns/`}>Shipping &amp; returns</a><a href={`${assetBase}warranty-care/`}>Warranty</a><a href={`${assetBase}privacy/`}>Privacy</a><a href={`${assetBase}terms/`}>Terms</a></nav><span>LAMP / KAMAN {selectedEdition.name.toUpperCase()}</span><a href="#home" onClick={(event) => { event.preventDefault(); restartPresentation() }} aria-label="Back to top" title="Back to top"><ArrowUp size={21} /></a></footer>
+      <footer className="site-footer"><Wordmark onHome={restartPresentation} /><nav className="footer-legal" aria-label="Policies"><a href={`${assetBase}shipping-returns/`}>Shipping &amp; returns</a><a href={`${assetBase}warranty-care/`}>Warranty</a><a href={`${assetBase}contact/`}>Contact</a><a href={`${assetBase}privacy/`}>Privacy</a><a href={`${assetBase}terms/`}>Terms</a></nav><span>LAMP / KAMAN {selectedEdition.name.toUpperCase()}</span><a href="#home" onClick={(event) => { event.preventDefault(); restartPresentation() }} aria-label="Back to top" title="Back to top"><ArrowUp size={21} /></a></footer>
     </>
   )
 }

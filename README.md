@@ -43,6 +43,12 @@ Secrets on each Worker: `SHADOWFAX_TOKEN` (the API token) and
 `SHADOWFAX_WEBHOOK_TOKEN` (any long random value, also entered in Shadowfax 360 →
 API Integration → Webhooks). Until `SHADOWFAX_TOKEN` is set, shipping stays off.
 
+## "Write to us"
+
+The contact form (`src/contact.ts`) appears under the Kaman buying page and on `/contact/`.
+
+It posts to the API's `POST /contact`, which emails the message to support@25four.com (Cloudflare Email Routing forwards that to the studio Gmail). The customer's address is set as reply-to, so a normal reply answers them. Nothing is stored. A hidden field catches bots; each connection may send 5 messages an hour, and the site 200 a day. Set `CONTACT_TO` on the Worker to send messages elsewhere.
+
 ## Development
 
 Use Node.js 22.12+ or 24+.

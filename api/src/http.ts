@@ -1,6 +1,8 @@
 // Environment, responses, cookies and CORS for the API.
 
 export interface Env {
+  /** Where "Write to us" messages go. Defaults to support@25four.com. */
+  CONTACT_TO?: string
   DB: D1Database
   SITE_ORIGIN: string
   API_ORIGIN: string

@@ -8,3 +8,15 @@ updateBagBadges()
 
 // Orders link for admin accounts.
 showAdminLinks()
+
+// Sticky header: slims down once the page has scrolled.
+const header = document.querySelector<HTMLElement>('.legal-header')
+if (header) {
+  let stuck = false
+  const update = () => {
+    const now = window.scrollY > 8
+    if (now !== stuck) { stuck = now; header.classList.toggle('is-stuck', now) }
+  }
+  update()
+  window.addEventListener('scroll', update, { passive: true })
+}

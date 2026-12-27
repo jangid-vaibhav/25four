@@ -228,7 +228,7 @@ export function shipmentEmail(env: Env, stage: ShipmentStage, order: { number: s
 }
 
 /** Sends one email through Resend. In local development without a key it is logged instead. */
-export async function sendEmail(env: Env, to: string, email: Email): Promise<void> {
+export async function sendEmail(env: Env, to: string, email: Email, options: { replyTo?: string } = {}): Promise<void> {
   if (env.SITE_ENV === 'staging') email = { ...email, subject: `[Staging] ${email.subject}` }
   if (!env.RESEND_API_KEY) {
     if (env.DEV_MODE === '1') {
@@ -244,7 +244,7 @@ export async function sendEmail(env: Env, to: string, email: Email): Promise<voi
       from: env.MAIL_FROM,
       to: [to],
       // Replies to automatic emails reach a person at support@, not the sending address.
-      ...(env.MAIL_REPLY_TO ? { reply_to: env.MAIL_REPLY_TO } : {}),
+      ...(options.replyTo ? { reply_to: options.replyTo } : env.MAIL_REPLY_TO ? { reply_to: env.MAIL_REPLY_TO } : {}),
       subject: email.subject,
       html: email.html,
       text: email.text,
@@ -270,5 +270,22 @@ export function teamNoticeEmail(env: Env, subject: string, lines: string[]): Ema
     preview: lines[0] ?? subject,
     html: layout(env, lines[0] ?? subject, body, 'Sent automatically by the 25.four sign-in service.'),
     text: [subject, '', ...lines].join('\n'),
+  }
+}
+
+/** A message sent from the site's "Write to us" form, for support@. Reply goes to the customer. */
+export function contactEmail(env: Env, m: { name: string; email: string; order: string; message: string; page: string }): Email {
+  const subject = `Website message from ${m.name}`
+  const facts = [`From: ${m.name} <${m.email}>`, ...(m.order ? [`Order: ${m.order}`] : []), `Sent from: ${env.SITE_ORIGIN}${m.page}`]
+  const body = [
+    heading(escapeHtml(subject)),
+    paragraph(facts.map(escapeHtml).join('<br>')),
+    paragraph(escapeHtml(m.message).replace(/\n/g, '<br>'), 0),
+  ].join('\n')
+  return {
+    subject,
+    preview: m.message.slice(0, 120),
+    html: layout(env, m.message.slice(0, 120), body, 'Sent from the "Write to us" form on 25four.com. Reply to this email to answer the customer.'),
+    text: [subject, '', ...facts, '', m.message].join('\n'),
   }
 }

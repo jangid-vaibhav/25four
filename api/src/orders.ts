@@ -239,6 +239,9 @@ async function markPaid(env: Env, ctx: ExecutionContext, row: OrderRow, paymentI
 export async function createOrder(env: Env, request: Request): Promise<Response> {
   assertSameSitePost(env, request)
   if (!paymentsConfigured(env)) throw new HttpError(503, 'payments_not_configured')
+  // The live shop shows no test-mode notice, so it must not take test payments:
+  // until live Razorpay keys are set, it refuses new orders.
+  if (env.SITE_ENV !== 'staging' && env.DEV_MODE !== '1' && env.RAZORPAY_KEY_ID?.startsWith('rzp_test_')) throw new HttpError(503, 'payments_not_configured')
   const k = await keys(env)
   await rateLimit(env, `order:${await k.index(clientIp(request))}`, 20, 3600)
 

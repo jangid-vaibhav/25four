@@ -20,6 +20,8 @@ export interface Edition {
   mrp: number
   /** Shown in the shop. Set false to hide an edition from sale. */
   onSale: boolean
+  /** Planned, not yet for sale. Cannot be bought. (The shop listing that showed these is hidden for now.) */
+  comingSoon?: boolean
 }
 
 export interface Product {
@@ -55,21 +57,16 @@ export const kaman: Product = {
   ],
   editions: [
     { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'The Bagru edition pairs indigo and white, inspired by traditional Bagru block printing.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'The Pipar edition pairs blue and white. It is named after the town near Jodhpur.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: 'The Kota edition pairs slate blue and white. It is named after the city on the Chambal river.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'The Sikar edition pairs green and white. It is named after the city in Shekhawati.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'The Barmer edition pairs ochre and white. It is named after the city in the Thar Desert.', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: 'The Sanganer edition pairs terracotta and white. It is named after the block printing town near Jaipur.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'The Pipar edition pairs blue and white. It is named after the town near Jodhpur.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: 'The Kota edition pairs slate blue and white. It is named after the city on the Chambal river.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'The Sikar edition pairs green and white. It is named after the city in Shekhawati.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'The Barmer edition pairs ochre and white. It is named after the city in the Thar Desert.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: 'The Sanganer edition pairs terracotta and white. It is named after the block printing town near Jaipur.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
   ],
 }
 
 export const products: Product[] = [kaman]
 
-/**
- * True while Razorpay uses test keys: the shop shows a notice that no real
- * money is taken. Set false when the Worker switches to rzp_live_ keys.
- */
-export const PAYMENTS_TEST_MODE = true
 
 /** Label shown next to a price below the MRP. Set '' to hide it. */
 export const OFFER_LABEL = 'Introductory price'

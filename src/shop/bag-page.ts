@@ -13,7 +13,7 @@ function render(): void {
   if (!lines.length) {
     root.innerHTML = `
       <p class="lead">Your bag is empty.</p>
-      <p><a class="btn-primary btn-inline" href="/shop/">Shop Kaman</a></p>`
+      <p><a class="btn-primary btn-inline" href="/shop/kaman/">Shop Kaman</a></p>`
     return
   }
   root.innerHTML = `
@@ -43,7 +43,7 @@ function render(): void {
           <div class="order-summary-total"><dt>Total <small>incl. all taxes</small></dt><dd>${formatRupees(total)}</dd></div>
         </dl>
         <a class="btn-primary" href="/checkout/">Check out</a>
-        <p class="account-fine">Ships from Jaipur in 3–5 working days.</p>
+        <p class="account-fine">Lamps ship in batches. We email you when yours is on its way.</p>
       </aside>
     </div>`
 
