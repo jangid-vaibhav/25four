@@ -57,7 +57,7 @@ function render(): void {
         <li><a href="/shipping-returns/">Shipping &amp; returns</a> · <a href="/warranty-care/">Warranty</a></li>
       </ul>
 
-      <h2>Technical specifications</h2>
+      <h2>Specifications</h2>
       <dl class="product-specs">${product.specs.map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
     </div>`
 

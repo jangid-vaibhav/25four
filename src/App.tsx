@@ -96,7 +96,7 @@ const kamanEditions: KamanEdition[] = [
 ]
 
 const chapters = [
-  { label: 'MAKING', title: <>Built on<br />the arch.</>, body: 'Kaman’s shade is made up of four identical arch forms, repeated and arranged radially. It is 3D printed in Jaipur, in layers of 0.24 mm.' },
+  { label: 'MAKING', title: 'Shaped by the arch.', body: 'Kaman’s shade is made up of four identical arch forms, repeated and arranged radially. It is 3D printed in Jaipur, in layers of 0.24 mm.' },
   { label: 'COLOUR', title: null, body: null },
 ]
 
@@ -552,7 +552,7 @@ function App() {
         <section className="details-section" id="details" aria-labelledby="details-title">
           <div className="details-inner">
           <div className="details-heading"><h2 id="details-title"><span>KAMAN</span><br /><strong>{selectedEdition.name.toUpperCase()}</strong></h2><div className="technical-drawing"><img src={`${assetBase}lamp-drawing.svg`} alt="Kaman table lamp, in outline" /></div></div>
-          <div className="details-content"><h3>Technical specifications</h3><dl>{kaman.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
+          <div className="details-content"><h3>Specifications</h3><dl>{kaman.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
           </div>
         </section>
       </main>
