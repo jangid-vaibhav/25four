@@ -174,3 +174,45 @@ html { scroll-padding-top: 88px; }
   .legal-main td:not(:first-child)[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
   .legal-footer span { margin-left: 0; width: 100%; }
 }
+
+/* ---------- Questions and "Write to us" (src/help.ts) ---------- */
+.help {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px;
+  margin-top: 96px; padding: 40px; border-radius: 24px; background: #f5f5f7;
+}
+.legal-main:not(.shop-wide) > .help { max-width: none; }
+.legal-main .help-title, .help-title { margin: 0 0 20px; padding: 0; border: 0; font-family: var(--serif, inherit); font-weight: 300; font-size: 30px; line-height: 1.2; color: var(--heading, #1d1d1f); }
+.help-item { border-bottom: 1px solid #d9d9de; }
+.help-item summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 18px 0; cursor: pointer; list-style: none; font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--heading, #1d1d1f);
+}
+.help-item summary::-webkit-details-marker { display: none; }
+.help-item summary::after { content: '+'; flex: none; font-size: 24px; font-weight: 300; line-height: 1; transition: transform .2s ease; }
+.help-item[open] summary::after { transform: rotate(45deg); }
+.help-item summary:focus-visible { outline: 2px solid #ad4f39; outline-offset: 4px; border-radius: 4px; }
+.help-item p { margin: 0 0 20px; line-height: 1.6; color: #424245; }
+.help-item a, .help-alt a { color: #ad4f39; }
+.help-contact { padding: 32px; border-radius: 18px; background: #fff; align-self: start; }
+.help-lede { margin: -8px 0 24px; color: #424245; line-height: 1.5; }
+.help-field { margin-bottom: 16px; }
+.help-field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--heading, #1d1d1f); }
+.help-field label span { font-weight: 400; color: #6e6e73; }
+.help-field input, .help-field textarea {
+  box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #d2d2d7; border-radius: 12px;
+  background: #fff; font: inherit; font-size: 16px; color: inherit;
+}
+.help-field textarea { resize: vertical; min-height: 120px; }
+.help-field input:focus, .help-field textarea:focus { outline: 2px solid #ad4f39; outline-offset: 1px; border-color: transparent; }
+.help-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.help-error { margin: 0 0 16px; color: #b3261e; font-size: 14px; }
+.help-send { width: 100%; }
+.help-alt { margin: 14px 0 0; text-align: center; font-size: 14px; color: #6e6e73; }
+.help-done p { margin: 0 0 8px; line-height: 1.6; color: #424245; }
+.help-done:focus { outline: none; }
+@media (max-width: 800px) {
+  .help { grid-template-columns: 1fr; padding: 24px 20px; margin-top: 64px; border-radius: 20px; }
+  .help-contact { padding: 24px 20px; }
+  .help-title { font-size: 26px; }
+}
+.help-page { margin-top: 40px; }
