@@ -49,7 +49,7 @@ const field = (id: keyof Details, label: string, attrs: string, value: string, h
 function render(): void {
   const bag = priceBag()
   if (!bag.lines.length) {
-    root.innerHTML = `<p class="lead">Your bag is empty.</p><p><a class="btn-primary btn-inline" href="/shop/">Shop Kaman</a></p>`
+    root.innerHTML = `<p class="lead">Your bag is empty.</p><p><a class="btn-primary btn-inline" href="/shop/kaman/">Shop Kaman</a></p>`
     return
   }
   const d = savedDetails()

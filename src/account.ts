@@ -199,7 +199,7 @@ async function showOrders(): Promise<void> {
           <span><b>${o.number}</b> · ${new Date(o.createdAt * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
           <span>${o.items.map((i) => `Kaman ${escape(i.edition)}${i.qty > 1 ? ` × ${i.qty}` : ''}`).join(', ')}</span>
           <span>₹${o.total.toLocaleString('en-IN')} · ${ORDER_STATUS[o.status] ?? o.status}</span></a></li>`).join('')}</ul>`
-      : `<p>You haven't placed any orders yet. <a href="/shop/">Visit the shop</a>.</p>`
+      : `<p>You haven't placed any orders yet. <a href="/shop/kaman/">Shop Kaman</a>.</p>`
   } catch {
     holder.innerHTML = '<p>We could not load your orders just now. Please refresh the page.</p>'
   }

@@ -13,7 +13,7 @@ function render(): void {
   if (!lines.length) {
     root.innerHTML = `
       <p class="lead">Your bag is empty.</p>
-      <p><a class="btn-primary btn-inline" href="/shop/">Shop Kaman</a></p>`
+      <p><a class="btn-primary btn-inline" href="/shop/kaman/">Shop Kaman</a></p>`
     return
   }
   root.innerHTML = `

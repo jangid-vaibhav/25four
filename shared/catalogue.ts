@@ -18,7 +18,7 @@ export interface Edition {
   mrp: number
   /** Shown in the shop. Set false to hide an edition from sale. */
   onSale: boolean
-  /** Shown in the shop, greyed out, as "Coming soon". Cannot be bought. */
+  /** Planned, not yet for sale. Cannot be bought. (The shop listing that showed these is hidden for now.) */
   comingSoon?: boolean
 }
 
