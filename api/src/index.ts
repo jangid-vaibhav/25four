@@ -28,6 +28,7 @@
 //   POST /admin/orders/:number/simulate-shipment   { event } -> staging only: play a status update
 //   GET  /admin/shipping/check    ?pins=           -> which Shadowfax services cover these PIN codes
 
+import { contactMessage } from './contact'
 import { checkUsage } from './usage'
 import { startEmailSignIn, verifyEmailSignIn } from './email'
 import { finishGoogle, startGoogle } from './google'
@@ -53,6 +54,8 @@ async function route(env: Env, request: Request, ctx: ExecutionContext): Promise
   const pinPath = pathname.match(/^\/shop\/pincode\/(\d{6})$/)
   if (method === 'GET' && pinPath) return pincodeCheck(env, pinPath[1])
   if (method === 'POST' && pathname === '/shadowfax/webhook') return shadowfaxWebhook(env, request, ctx)
+
+  if (method === 'POST' && pathname === '/contact') return contactMessage(env, request)
 
   if (method === 'POST' && pathname === '/auth/email/start') return startEmailSignIn(env, request)
   if (method === 'POST' && pathname === '/auth/email/verify') return verifyEmailSignIn(env, request, ctx)

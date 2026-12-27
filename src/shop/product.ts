@@ -6,6 +6,7 @@ import '../account.css'
 import './shop.css'
 import { MAX_QTY_PER_LINE, OFFER_LABEL, PAYMENTS_TEST_MODE, SHIPPING, kaman, onOffer, type Edition } from '../../shared/catalogue'
 import { createEditionTheme } from '../editionTheme'
+import { renderHelp } from '../help'
 import { addToBag, artwork, escapeHtml, fetchStock, formatRupees, priceBag, priceHtml, type StockStatus } from './core'
 
 const root = document.getElementById('product') as HTMLElement
@@ -150,3 +151,5 @@ function openPanel(added: Edition, inBag: number): void {
 }
 
 render()
+
+renderHelp(document.getElementById('help') as HTMLElement)
