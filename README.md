@@ -320,15 +320,21 @@ repeated radially to make the shade; the Bagru edition's indigo and white are
 inspired by traditional Bagru block printing. The lamp itself is 3D printed in
 PLA. The page makes no claim that it is hand-block-printed or traditionally handmade.
 
-One idea runs through the site: scale. Kaman takes the palace arch and brings it
-down to 160 mm, to a bedside. The home page opens on it, the building-to-lamp
-animation shows it, and the product page repeats it once.
+The founder's product card is the source text. Its two sentences appear on the
+site as written, and new lines extend them in the same register.
+
+Structure follows Apple's product pages: one idea per section, a headline of two
+to five words that names it, then one to three sentences saying what it is, how
+it is made, and one number. Everything else goes in the specifications.
 
 Write as an established product company, not a small studio: short, assured
 sentences with one real detail in each. No jokes or chatty asides, no "small
-studio" framing, no generic product descriptions. No slogans in threes, no "inspired by", no mood words standing in
+studio" framing, no generic product descriptions. No slogans, no metaphors, no mood words standing in
 for facts, no em dashes. Say "3D printed in Jaipur", not "made by hand". Policy
 pages use the same plain voice, and only describe what the site can really do.
+
+Edition lines share one pattern: the colour pair, then where the name comes from.
+Only Bagru's colours have a stated inspiration; don't invent one for the others.
 
 Each edition's line and the specifications live in `shared/catalogue.ts`; the home
 page and the product page both read them from there.
