@@ -12,6 +12,8 @@ export interface Edition {
   name: string
   /** Ink colour of the edition, used for swatches and placeholder artwork. */
   color: string
+  /** One short line about this edition: shown on the home page and the product page. */
+  note: string
   /** Selling price: whole rupees, GST included. This is what is charged. */
   price: number
   /** Maximum retail price, GST included. Shown struck through when above `price`. */
@@ -41,25 +43,25 @@ export const kaman: Product = {
   id: 'kaman',
   name: 'Kaman',
   model: '25F-KAM-01',
-  summary: 'A table lamp named after Rajasthani arches: four identical forms around one centre, 3D printed in Jaipur.',
+  summary: 'Named after the arches found in Rajasthani architecture, Kaman’s shade is made up of four identical arch forms, repeated and arranged radially.',
   gstRate: 18,
   hsn: '9405',
   shipping: { weightG: 1000, lengthMm: 203, widthMm: 203, heightMm: 203 },
   specs: [
     ['Model', '25F-KAM-01'],
-    ['Dimensions', '160 (H) × 200 (W) mm'],
-    ['Material', 'Polylactic Acid (PLA)'],
-    ['Production', '3D printed'],
-    ['Light colour', '3000K / warm white'],
-    ['Power supply', '220–240V AC, 50Hz'],
+    ['Dimensions', '160 mm (H) × 200 mm (W)'],
+    ['Material', 'Polylactic acid (PLA)'],
+    ['Colour temperature', '3000K, warm white'],
+    ['Input', '220–240V AC, 50Hz'],
+    ['Made in', 'India'],
   ],
   editions: [
-    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
-    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
-    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
-    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
-    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'The Bagru edition pairs indigo and white, inspired by traditional Bagru block printing.', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', note: 'The Pipar edition pairs blue and white. It is named after the town near Jodhpur.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', note: 'The Kota edition pairs slate blue and white. It is named after the city on the Chambal river.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', note: 'The Sikar edition pairs green and white. It is named after the city in Shekhawati.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', note: 'The Barmer edition pairs ochre and white. It is named after the city in the Thar Desert.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', note: 'The Sanganer edition pairs terracotta and white. It is named after the block printing town near Jaipur.', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
   ],
 }
 

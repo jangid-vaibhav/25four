@@ -43,7 +43,7 @@ function render(): void {
           <div class="order-summary-total"><dt>Total <small>incl. all taxes</small></dt><dd>${formatRupees(total)}</dd></div>
         </dl>
         <a class="btn-primary" href="/checkout/">Check out</a>
-        <p class="account-fine">Taxes included. Delivery dates are shown at checkout.</p>
+        <p class="account-fine">Lamps ship in batches. We email you when yours is on its way.</p>
       </aside>
     </div>`
 

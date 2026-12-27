@@ -86,7 +86,7 @@ npm run preview
 - `public/`: original downloaded Figma motifs, studio mark, and lamp drawing.
 - `CHECKLIST.md`: implementation progress and verification results.
 
-The first screen is a close-up of the central pavilion window, with the original staggered indigo-and-white motif texture at 10% opacity and the white KAMAN / BAGRU title. It reads "Rooted in Rajasthan. / Arches. Indigo. Warmth." The poem and title remain one balanced lockup. A matching static window poster appears while local assets load. The opening stays stationary until scrolling or tapping the down arrow; there is no timed autoplay. The 2.4-second opening transition zooms out the same architectural group around that window to reveal the complete castle. One persistent window outline and backing use the same vertex points and transform throughout; neither is replaced at the second section. Its texture scales with the window, rather than remaining fixed to the screen, then fades away before the complete facade appears. The previous shape-to-roof morph is removed. A full-width white header band keeps the drawing clear of navigation during the zoom.
+The first screen is a close-up of the central pavilion window, with the original staggered indigo-and-white motif texture at 10% opacity and the white KAMAN / BAGRU title. It reads "Architecture / at arm’s reach." The poem and title remain one balanced lockup. A matching static window poster appears while local assets load. The opening stays stationary until scrolling or tapping the down arrow; there is no timed autoplay. The 2.4-second opening transition zooms out the same architectural group around that window to reveal the complete castle. One persistent window outline and backing use the same vertex points and transform throughout; neither is replaced at the second section. Its texture scales with the window, rather than remaining fixed to the screen, then fades away before the complete facade appears. The previous shape-to-roof morph is removed. A full-width white header band keeps the drawing clear of navigation during the zoom.
 
 Only the central window texture and outline are visible in the stationary
 opening. Other facade lines stay hidden until the late zoom-out, where cached
@@ -326,13 +326,27 @@ repeated radially to make the shade; the Bagru edition's indigo and white are
 inspired by traditional Bagru block printing. The lamp itself is 3D printed in
 PLA. The page makes no claim that it is hand-block-printed or traditionally handmade.
 
-The selected story copy pairs "Old arches. New ways." with "Cool by day. Warm by
-night." Making combines the Rajasthani-arch inspiration and the contemporary PLA
-printing process. Vibe connects Bagru-inspired indigo and white with an unhurried
-evening. The user's selected wording is preserved. Specifications remain factual,
-and utility labels describe their actions.
+The founder's product card is the source text. Its two sentences appear on the
+site as written, and new lines extend them in the same register.
+
+Structure follows Apple's product pages: one idea per section, a headline of two
+to five words that names it, then one to three sentences saying what it is, how
+it is made, and one number. Everything else goes in the specifications.
+
+Write as an established product company, not a small studio: short, assured
+sentences with one real detail in each. No jokes or chatty asides, no "small
+studio" framing, no generic product descriptions. Headings name the thing ("The shade"), on one line. No slogans, no metaphors, no mood words standing in
+for facts, no em dashes. Say "printed in layers of 0.24 mm", not "made by hand", and leave the city out of product copy. Policy
+pages use the same plain voice, and only describe what the site can really do.
+
+Edition lines share one pattern: the colour pair, then where the name comes from.
+Only Bagru's colours have a stated inspiration; don't invent one for the others.
+
+Each edition's line and the specifications live in `shared/catalogue.ts`; the home
+page and the product page both read them from there.
 
 References read for approach, not copied wording:
+- [Apple HomePod mini](https://www.apple.com/homepod-mini/), [Nothing Headphone (1)](https://us.nothing.tech/products/headphone-1), [Teenage Engineering OB-4](https://teenage.engineering/products/ob-4) and [TP-7 store page](https://teenage.engineering/store/tp-7), [Wooj Wavy Lamp](https://shop.brooklynmuseum.org/products/wavy-lamp-black-base), [HAY PC Portable No 2](https://www.finnishdesignshop.com/en-gb/product/pc-portable-no-2-table-lamp-cream-white): say what the thing is first, short headings, facts instead of adjectives, a little dry humour.
 - [Nicobar](https://www.nicobar.com/): warm occasion-led language and understated social asides.
 - [The Burlap People](https://www.theburlappeople.com/): personable product names and a friendly, unceremonious voice; its handmade and sustainability claims are not transferred to this lamp.
 - [ORVI](https://www.orvi.com/): discussing traditional influences alongside contemporary processes without confusing inspiration with manufacture.

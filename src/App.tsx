@@ -5,6 +5,7 @@ import EditionMap from './EditionMap'
 import type { KamanEdition } from './EditionMap'
 import { createEditionTheme } from './editionTheme'
 import { hasAdminHint, updateBagBadges } from './shop/core'
+import { kaman } from '../shared/catalogue'
 import './product.css'
 import { archCurlEnd, archCurlStart, architectureDetailOpacity, centralWindowLayout, centralWindowPattern, vectorArchPath, vectorTiltEnd } from './architectureLayout'
 
@@ -57,7 +58,6 @@ const kamanEditions: KamanEdition[] = [
     coordinates: [26.82, 75.55],
     color: '#02144c',
     markerOffset: [-24, 0],
-    body: 'Indigo and white, inspired by Bagru block printing, give the lamp its quiet daytime character. By night, warm light glows through the shade, bringing a softer rhythm to the room.',
   },
   {
     id: 'pipar',
@@ -65,14 +65,12 @@ const kamanEditions: KamanEdition[] = [
     coordinates: [26.39, 73.54],
     color: '#376886',
     markerOffset: [-10, 24],
-    body: 'Blue and white give this Pipar test edition a cooler daytime character. By night, warm light glows through the shade, bringing a softer rhythm to the room.',
   },
   {
     id: 'kota',
     name: 'Kota',
     coordinates: [25.18, 75.83],
     color: '#647991',
-    body: 'Slate blue and white give this Kota test edition a cooler daytime character. By night, light glows through the shade, bringing a softer rhythm to the room.',
   },
   {
     id: 'sikar',
@@ -80,14 +78,12 @@ const kamanEditions: KamanEdition[] = [
     coordinates: [27.61, 75.14],
     color: '#4f725f',
     labelPosition: 'above',
-    body: 'Green and white give this Sikar test edition a quiet daytime character. By night, warm light glows through the shade, bringing a softer rhythm to the room.',
   },
   {
     id: 'barmer',
     name: 'Barmer',
     coordinates: [25.75, 71.39],
     color: '#b78b42',
-    body: 'Ochre and white give this Barmer test edition a warmer daytime character. By night, light glows through the shade, bringing a softer rhythm to the room.',
   },
   {
     id: 'sanganer',
@@ -96,13 +92,12 @@ const kamanEditions: KamanEdition[] = [
     color: '#b46548',
     markerOffset: [22, -16],
     labelPosition: 'above',
-    body: 'Terracotta and white give this Sanganer test edition a warmer daytime character. By night, light glows through the shade, bringing a softer rhythm to the room.',
   },
 ]
 
 const chapters = [
-  { label: 'MAKING', title: <>Old arches.<br />New ways.</>, body: 'Named after Rajasthani arches, Kaman brings four identical forms together around one centre. The lamp is 3D printed in PLA, a contemporary process for an architectural form.' },
-  { label: 'VIBE', title: null, body: kamanEditions[0].body },
+  { label: 'MAKING', title: 'The shade', body: 'Made up of four identical arch forms, repeated and arranged radially. Printed in layers of 0.24\u00a0mm.' },
+  { label: 'COLOUR', title: null, body: null },
 ]
 
 // Header icons: Phosphor Light (MIT), same as the policy pages.
@@ -200,7 +195,7 @@ function App() {
   const lightOn = progress >= 0.9 && lampEnabled
   const complete = progress >= 0.9 || (reducedMotion && entrance >= 1)
   const centered = entrance >= 0.65
-  const nextSectionLabel = showLampControls ? 'View specifications' : 'Continue to warm light'
+  const nextSectionLabel = showLampControls ? 'See the specifications' : 'See the lamp lit'
 
   useLayoutEffect(() => {
     if (!showLampControls || returningToMaking || togglePhase !== 'ready') return
@@ -522,12 +517,12 @@ function App() {
       <main>
         <section className="experience" id="home" ref={story} data-guided={modelReady} aria-label={`Kaman, the ${selectedEdition.name} edition`}>
           <div className="experience-sticky" data-chapter={activeChapter + 1} data-returning={returningToMaking} data-presentation={entrance.toFixed(4)} data-view={entrance >= 0.99 ? 'story' : 'opening'} data-complete={complete} data-centered={centered} data-lit={lightOn} data-editions={showLampControls} data-identity-visible={showEditionIdentity} data-map-visible={showEditionMap} style={{ '--entrance': entrance } as CSSProperties}>
-            <header className="site-header"><Wordmark onHome={restartPresentation} /><div className="header-actions">{hasAdminHint() && <a className="header-link" href="/admin/">Orders</a>}<a className="header-link" href={`${assetBase}shop/kaman/?edition=${selectedEdition.id}`}>Shop now <ArrowUpRight size={18} /></a><a className="header-icon" href="/account/" aria-label="Your account"><HeaderIcon d={USER_PATH} /></a><a className="header-icon header-bag" href="/bag/" aria-label="Bag"><HeaderIcon d={BAG_PATH} /></a></div></header>
+            <header className="site-header"><Wordmark onHome={restartPresentation} /><div className="header-actions">{hasAdminHint() && <a className="header-link" href="/admin/">Orders</a>}<a className="header-link" href={`${assetBase}shop/kaman/?edition=${selectedEdition.id}`}>Buy <ArrowUpRight size={18} /></a><a className="header-icon" href="/account/" aria-label="Your account"><HeaderIcon d={USER_PATH} /></a><a className="header-icon header-bag" href="/bag/" aria-label="Bag"><HeaderIcon d={BAG_PATH} /></a></div></header>
             <section className="landing" aria-labelledby="product-title" inert={entrance > 0.6} style={{ visibility: entrance < 1 ? 'visible' : 'hidden' }}>
               <HeroArtwork ready={modelReady} color={selectedEdition.color} />
               <div className="hero-type" style={{ opacity: heroOpacity }}>
                 <div className="hero-lockup">
-                  <p className="hero-poem"><span>Rooted in Rajasthan.</span><span>Arches. Finery. Warmth.</span></p>
+                  <p className="hero-poem"><span>Named after the arches</span><span>of Rajasthani architecture.</span></p>
                   <h1 className="product-title" id="product-title">KAMAN</h1>
                   <div className="landing-bottom"><a className="discover-link" href="#making" title="Discover Kaman" aria-label="Discover Kaman" onClick={(event) => { event.preventDefault(); goToChapter(0) }}><ArrowDown size={22} /></a></div>
                 </div>
@@ -543,7 +538,7 @@ function App() {
                 <div className="chapter-label"><span>0{activeChapter + 1}</span><span>{chapters[activeChapter].label}</span></div>
                 <div className={`chapter-copy${copyReturning ? ' chapter-copy--returning' : ''}`} key={activeChapter}>
                   {chapters[activeChapter].title && <h2>{chapters[activeChapter].title}</h2>}
-                  <p>{activeChapter === 1 ? selectedEdition.body : chapters[activeChapter].body}</p>
+                  <p>{activeChapter === 1 ? kaman.editions.find((edition) => edition.id === selectedEdition.id)?.note : chapters[activeChapter].body}</p>
                 </div>
                 <nav className="chapter-nav" aria-label="Continue the product story"><button type="button" onClick={advanceStory} aria-label={nextSectionLabel} title={nextSectionLabel}><ArrowDown size={22} /></button></nav>
               </div>
@@ -557,7 +552,7 @@ function App() {
         <section className="details-section" id="details" aria-labelledby="details-title">
           <div className="details-inner">
           <div className="details-heading"><h2 id="details-title"><span>KAMAN</span><br /><strong>{selectedEdition.name.toUpperCase()}</strong></h2><div className="technical-drawing"><img src={`${assetBase}lamp-drawing.svg`} alt="Kaman table lamp, in outline" /></div></div>
-          <div className="details-content"><h3>Specifications.</h3><dl><div><dt>Model</dt><dd>25F-KAM-01</dd></div><div><dt>Dimensions</dt><dd>160 (H) × 200 (W) mm</dd></div><div><dt>Material</dt><dd>Polylactic Acid (PLA)</dd></div><div><dt>Production</dt><dd>3D printed</dd></div><div><dt>Light colour</dt><dd>3000K / warm white</dd></div><div><dt>Power supply</dt><dd>220–240V AC, 50Hz</dd></div></dl></div>
+          <div className="details-content"><h3>Specifications</h3><dl>{kaman.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
           </div>
         </section>
       </main>

@@ -12,19 +12,19 @@ interface User { email: string; name: string | null; marketing?: boolean; admin?
 
 const MESSAGES: Record<string, string> = {
   invalid_email: 'Please enter a valid email address.',
-  invalid_code: 'That code is not right. Please check it and try again.',
+  invalid_code: "That code isn't right. Check it and try again.",
   code_expired: 'That code has expired. Please ask for a new one.',
   too_many_attempts: 'Too many wrong codes. Please ask for a new one.',
   too_many_codes: 'You have asked for several codes. Please wait 15 minutes and try again.',
   rate_limited: 'Too many tries from this connection. Please wait a while and try again.',
   google_cancelled: 'Google sign-in was cancelled.',
   google_state: 'Google sign-in took too long or was interrupted. Please try again.',
-  google_token: 'We could not complete Google sign-in. Please try again.',
+  google_token: "Google sign-in didn't work. Please try again.",
   google_claims: 'Your Google account needs a verified email address to sign in.',
-  email_failed: 'We could not send the email just now. Please try again in a minute.',
-  email_not_configured: 'Email sign-in is not switched on yet. Please use Google for now.',
-  google_not_configured: 'Google sign-in is not switched on yet. Please try again later.',
-  network: 'We could not reach 25.four. Check your connection and try again.',
+  email_failed: "We couldn't send the email. Please try again in a minute.",
+  email_not_configured: "Email sign-in isn't switched on yet. Please use Google for now.",
+  google_not_configured: "Google sign-in isn't switched on yet. Please try again later.",
+  network: "We couldn't connect. Check your internet and try again.",
 }
 const message = (code: string) => MESSAGES[code] ?? 'Something went wrong. Please try again.'
 
@@ -62,7 +62,7 @@ const googleUrl = () => `${API}/auth/google/start?return=/account/&news=${wantsN
 function showSignIn(error: string | null = null, email = ''): void {
   heading.textContent = 'Sign in'
   root.innerHTML = `
-    <p class="lead">Sign in to see your orders, follow deliveries and get help with anything you bought from us.</p>
+    <p class="lead">See your orders and track deliveries.</p>
     ${alertBox(error)}
     <a class="btn-google" id="google" href="${googleUrl()}">${GOOGLE_LOGO}<span>Continue with Google</span></a>
     <p class="account-or"><span>or</span></p>
@@ -142,7 +142,7 @@ function showAccount(user: User): void {
   setAdminHint(user.admin === true)
   heading.textContent = user.name ? `Hello, ${user.name.split(' ')[0]}` : 'Your account'
   root.innerHTML = `
-    <p class="lead">You're signed in to 25.four.</p>
+    <p class="lead">Your orders and email settings are here.</p>
     <dl class="account-details">
       ${user.name ? `<div><dt>Name</dt><dd>${escape(user.name)}</dd></div>` : ''}
       <div><dt>Email</dt><dd>${escape(user.email)}</dd></div>
@@ -151,14 +151,14 @@ function showAccount(user: User): void {
     <h2>Orders</h2>
     <div id="my-orders"><p class="account-loading">Loading your orders&hellip;</p></div>
     <h2>Emails from us</h2>
-    <p>We email you about your account and orders. News is optional:</p>
+    <p>We always email you about your orders. News is optional:</p>
     <label class="account-check">
       <input type="checkbox" id="marketing" ${user.marketing ? 'checked' : ''} />
       <span>Email me about new editions and stories from 25.four.</span>
     </label>
-    <p class="account-fine" id="marketing-status" aria-live="polite">Occasional emails. You can stop them here or with the link in any of them.</p>
+    <p class="account-fine" id="marketing-status" aria-live="polite">Occasional emails. Unsubscribe here, or with the link in any of them.</p>
     <h2>Help</h2>
-    <p>Questions about an order, a return or your data? Write to <a href="mailto:support@25four.com">support@25four.com</a>.</p>
+    <p>For anything about an order, a return or your data, write to <a href="mailto:support@25four.com">support@25four.com</a>.</p>
     <p><button class="btn-secondary" type="button" id="sign-out">Sign out</button></p>`
   void showOrders()
   const marketing = document.getElementById('marketing') as HTMLInputElement
@@ -168,7 +168,7 @@ function showAccount(user: User): void {
     marketing.disabled = true
     try {
       await api('/me/marketing', { optIn })
-      status.textContent = optIn ? 'Done. We will email you about new editions.' : 'Done. We will not send you news emails.'
+      status.textContent = optIn ? 'Done. We\'ll email you about new editions.' : 'Done. No more news emails.'
     } catch (e) {
       marketing.checked = !optIn
       status.textContent = message((e as Error).message)
@@ -199,9 +199,9 @@ async function showOrders(): Promise<void> {
           <span><b>${o.number}</b> · ${new Date(o.createdAt * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
           <span>${o.items.map((i) => `Kaman ${escape(i.edition)}${i.qty > 1 ? ` × ${i.qty}` : ''}`).join(', ')}</span>
           <span>₹${o.total.toLocaleString('en-IN')} · ${ORDER_STATUS[o.status] ?? o.status}</span></a></li>`).join('')}</ul>`
-      : `<p>You haven't placed any orders yet. <a href="/shop/kaman/">Shop Kaman</a>.</p>`
+      : `<p>No orders yet. <a href="/shop/kaman/">Shop Kaman</a>.</p>`
   } catch {
-    holder.innerHTML = '<p>We could not load your orders just now. Please refresh the page.</p>'
+    holder.innerHTML = "<p>We couldn't load your orders. Please refresh the page.</p>"
   }
 }
 

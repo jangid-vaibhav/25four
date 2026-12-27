@@ -99,10 +99,10 @@ export function welcomeEmail(env: Env, name: string | null): Email {
   const body = [
     heading('Welcome to 25.four'),
     paragraph(greeting),
-    paragraph('Thank you for creating an account. We make lamps in Jaipur, each edition inspired by a craft of Rajasthan.'),
-    paragraph('Your account is where you can follow your orders, arrange a return and find your warranty.'),
+    paragraph("Thank you for creating an account. Our first lamp, Kaman, is named after the arches found in Rajasthani architecture."),
+    paragraph('You can see your orders and follow deliveries from your account.'),
     button(account, 'Go to your account'),
-    paragraph(`Questions about anything? Just reply to this email. It reaches our support team at <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
+    paragraph(`If you have a question, just reply to this email, or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
   ].join('\n')
   return {
     subject: 'Welcome to 25.four',
@@ -111,12 +111,12 @@ export function welcomeEmail(env: Env, name: string | null): Email {
     text: [
       firstName ? `Hello ${firstName},` : 'Hello,',
       '',
-      'Thank you for creating an account. We make lamps in Jaipur, each edition inspired by a craft of Rajasthan.',
+      "Thank you for creating an account. Our first lamp, Kaman, is named after the arches found in Rajasthani architecture.",
       '',
-      'Your account is where you can follow your orders, arrange a return and find your warranty:',
+      'You can see your orders and follow deliveries from your account:',
       account,
       '',
-      'Questions about anything? Just reply to this email. It reaches our support team at support@25four.com.',
+      'If you have a question, just reply to this email, or write to support@25four.com.',
       '',
       `25.four · ${BUSINESS_ADDRESS}`,
     ].join('\n'),
@@ -152,9 +152,9 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
     row('Total (incl. all taxes)', rupees(order.total), true) +
     `</table></td></tr>`
   const body = [
-    heading('Thank you for your order'),
+    heading('Order confirmed'),
     paragraph(`Hello ${escapeHtml(firstName)},`),
-    paragraph(`We have received your payment for order <strong style="color:#1d1d1f">${order.number}</strong>. Each lamp is made by hand in Jaipur; we'll email you again when yours ships.`),
+    paragraph(`Thank you. We have received your payment for order <strong style="color:#1d1d1f">${order.number}</strong>. We'll email you again when your lamp ships.`),
     summary,
     button(order.link, 'View your order'),
     paragraph(`Your invoice is on the order page. Questions? Reply to this email or write to <a class="lnk" href="mailto:support@25four.com" style="color:#ad4f39">support@25four.com</a>.`, 0),
@@ -166,7 +166,7 @@ export function orderConfirmationEmail(env: Env, order: ConfirmationDetails): Em
     text: [
       `Hello ${firstName},`,
       '',
-      `We have received your payment for order ${order.number}. We'll email you again when it ships.`,
+      `Thank you. We have received your payment for order ${order.number}. We'll email you again when it ships.`,
       '',
       ...order.items.map((item) => `${item.product} · ${item.edition}${item.qty > 1 ? ` × ${item.qty}` : ''}: ${rupees(item.price * item.qty)}`),
       `Subtotal: ${rupees(order.subtotal)}`,
@@ -191,8 +191,8 @@ export function shipmentEmail(env: Env, stage: ShipmentStage, order: { number: s
     shipped: {
       subject: `Your 25.four order ${order.number} has shipped`,
       title: 'Your lamp is on its way',
-      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> has left our studio in Jaipur with our delivery partner, Shadowfax.`,
-      plain: `Order ${order.number} has left our studio in Jaipur with our delivery partner, Shadowfax.`,
+      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> has shipped with Shadowfax.`,
+      plain: `Order ${order.number} has shipped with Shadowfax.`,
     },
     out_for_delivery: {
       subject: `Your 25.four order ${order.number} is out for delivery`,
@@ -203,8 +203,8 @@ export function shipmentEmail(env: Env, stage: ShipmentStage, order: { number: s
     delivered: {
       subject: `Your 25.four order ${order.number} was delivered`,
       title: 'Delivered',
-      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> was delivered. We hope it brings warm light to your space. Care and warranty details are on our website.`,
-      plain: `Order ${order.number} was delivered. We hope it brings warm light to your space. Care and warranty details are on our website.`,
+      line: `Order <strong style="color:#1d1d1f">${order.number}</strong> was delivered. If it arrived damaged, tell us within 48 hours. Care and warranty details are on our website.`,
+      plain: `Order ${order.number} was delivered. If it arrived damaged, tell us within 48 hours. Care and warranty details are on our website.`,
     },
   }[stage]
   const preview = copy.plain

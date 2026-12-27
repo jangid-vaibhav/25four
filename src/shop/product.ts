@@ -29,8 +29,8 @@ function render(): void {
       <p class="product-eyebrow">Table lamp</p>
       <h1>${escapeHtml(product.name)} <span>${escapeHtml(edition.name)}</span></h1>
       <p class="product-price">${priceHtml(edition)} <small>incl. all taxes</small></p>${onOffer(edition) && OFFER_LABEL ? `<p class="product-offer">${OFFER_LABEL} · save ${formatRupees(edition.mrp - edition.price)}</p>` : ''}
-      ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop is not open yet, and no real orders are taken.</p>' : ''}
-      <p class="product-summary">${escapeHtml(product.summary)}</p>
+      ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop isn\'t open yet. Orders placed now will not be fulfilled.</p>' : ''}
+      <p class="product-summary">${escapeHtml(product.summary)}<br><br>${escapeHtml(edition.note)}</p>
       <p class="stock-note" aria-live="polite"></p>
 
       ${onSale.length > 1 ? `<fieldset class="edition-picker">
@@ -54,7 +54,7 @@ function render(): void {
       </div>
       <ul class="product-promises">
         <li>${deliveryNote}</li>
-        <li>Made by hand in Jaipur. Lamps ship in batches: we email you when yours is on its way, and you can cancel for a full refund until then.</li>
+        <li>Lamps ship in batches. We email you when yours is on its way, and you can cancel for a full refund until then.</li>
         <li><a href="/shipping-returns/">Shipping &amp; returns</a> · <a href="/warranty-care/">Warranty</a></li>
       </ul>
 
@@ -98,7 +98,7 @@ function applyStock(): void {
   })
   if (!s) return
   if (s.status === 'sold_out' || s.status === 'off') {
-    note.textContent = 'Sold out. Each lamp is made by hand; this edition will be back soon.'
+    note.textContent = 'Currently sold out.'
     note.classList.add('stock-out')
     buttons.forEach((b) => { b.disabled = true })
     select.disabled = true

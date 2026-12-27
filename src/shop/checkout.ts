@@ -57,11 +57,11 @@ function render(): void {
     <div class="shop-columns">
       <form class="checkout-form account-form" novalidate>
         <div id="checkout-alert"></div>
-        ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop is not open yet. No real money is taken: pay with a Razorpay test card, and no lamp is sent.</p>' : ''}
+        ${PAYMENTS_TEST_MODE ? '<p class="test-mode-note"><strong>Test mode.</strong> The shop isn\'t open yet. Pay with a Razorpay test card: no money is taken and no lamp is sent.</p>' : ''}
         <h2>Contact</h2>
         <div class="field-row">
           ${field('email', 'Email', 'type="email" autocomplete="email" required maxlength="254"', d.email ?? '', 'For your receipt and delivery updates.')}
-          ${field('phone', 'Mobile number', 'type="tel" autocomplete="tel-national" inputmode="numeric" required maxlength="14" placeholder="10 digits"', d.phone ?? '', 'The courier calls this number.')}
+          ${field('phone', 'Mobile number', 'type="tel" autocomplete="tel-national" inputmode="numeric" required maxlength="14" placeholder="10 digits"', d.phone ?? '', 'The courier will call this number.')}
         </div>
         <h2>Delivery address</h2>
         ${field('name', 'Full name', 'autocomplete="name" required maxlength="80"', d.name ?? '')}
@@ -86,7 +86,7 @@ function render(): void {
         </details>
         <label class="account-check account-check-signin"><input type="checkbox" id="remember" ${localStorage.getItem(DETAILS_KEY) !== null || !Object.keys(d).length ? 'checked' : ''} /><span>Remember these details on this device</span></label>
         <button type="submit" class="btn-primary pay-button">Pay ${formatRupees(bag.total)}</button>
-        <p class="account-fine">Payment by UPI, card, netbanking or wallet, handled securely by Razorpay. By paying you agree to our <a href="/terms/">terms</a> and <a href="/shipping-returns/">returns policy</a>.</p>
+        <p class="account-fine">Pay by UPI, card, net banking or wallet through Razorpay. By paying, you agree to our <a href="/terms/">terms</a> and <a href="/shipping-returns/">returns policy</a>.</p>
       </form>
       <aside class="order-summary" aria-label="Order summary">
         <h2>Your order</h2>
@@ -248,7 +248,7 @@ function openPayment(form: HTMLFormElement, order: Started): void {
     theme: { color: '#cd6349' },
     modal: {
       ondismiss: () => {
-        alert.innerHTML = `<p class="account-alert" role="alert">Payment not completed. Nothing has been charged. Press Pay to try again.</p>`
+        alert.innerHTML = `<p class="account-alert" role="alert">The payment didn't go through and you haven't been charged. Press Pay to try again.</p>`
       },
     },
     handler: (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
@@ -259,7 +259,7 @@ function openPayment(form: HTMLFormElement, order: Started): void {
 }
 
 async function confirm(order: Started, response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }): Promise<void> {
-  root.innerHTML = `<p class="lead">Confirming your payment…</p><p class="account-fine">Please keep this page open. It takes a few seconds.</p>`
+  root.innerHTML = `<p class="lead">Confirming your payment…</p><p class="account-fine">Keep this page open. It takes a few seconds.</p>`
   try {
     await api('/shop/orders/verify', {
       number: order.number,

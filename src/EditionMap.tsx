@@ -10,7 +10,6 @@ export type KamanEdition = {
   color: string
   markerOffset?: [number, number]
   labelPosition?: 'above' | 'below'
-  body: string
 }
 
 type EditionMapProps = {
