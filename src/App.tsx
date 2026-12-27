@@ -96,7 +96,7 @@ const kamanEditions: KamanEdition[] = [
 ]
 
 const chapters = [
-  { label: 'MAKING', title: 'Shaped by the arch.', body: 'Kaman’s shade is made up of four identical arch forms, repeated and arranged radially. It is 3D printed in Jaipur, in layers of 0.24 mm.' },
+  { label: 'MAKING', title: 'Four identical arches', body: 'Repeated and arranged radially, they make up Kaman’s shade. The lamp is 3D printed in Jaipur, in layers of 0.24 mm.' },
   { label: 'COLOUR', title: null, body: null },
 ]
 
