@@ -51,7 +51,7 @@ export const kaman: Product = {
     ['Material', 'Polylactic acid (PLA)'],
     ['Colour temperature', '3000K, warm white'],
     ['Input', '220–240V AC, 50Hz'],
-    ['Made in', 'Jaipur, India'],
+    ['Made in', 'India'],
   ],
   editions: [
     { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', note: 'The Bagru edition pairs indigo and white, inspired by traditional Bagru block printing.', price: 1599, mrp: 1999, onSale: true },

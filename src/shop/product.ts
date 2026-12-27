@@ -53,7 +53,7 @@ function render(): void {
       </div>
       <ul class="product-promises">
         <li>${deliveryNote}</li>
-        <li>Made in Jaipur. Ships in 3–5 working days.</li>
+        <li>Ships in 3–5 working days.</li>
         <li><a href="/shipping-returns/">Shipping &amp; returns</a> · <a href="/warranty-care/">Warranty</a></li>
       </ul>
 
