@@ -33,6 +33,14 @@ body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 960px); }
 .stock-note:empty { display: none; }
 .stock-note.stock-out { color: var(--heading); }
 .swatch-out { opacity: .45; }
+/* Coming soon: blurred and grey, so it hints at what is next without showing it. */
+.shop-card.is-coming { cursor: default; color: var(--muted); }
+.shop-card-veil { border-radius: 18px; overflow: hidden; background: #f2f2f4; }
+.shop-card-veil .shop-art { filter: grayscale(1) blur(14px); opacity: .55; transform: scale(1.08); background: #ececef; }
+.shop-card.is-coming:hover .shop-art { transform: scale(1.08); }
+.shop-card.is-coming .shop-card-name, .shop-card.is-coming .shop-card-name b { color: var(--muted); }
+.shop-card-soon { padding-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+@media (prefers-reduced-transparency: reduce) { .shop-card-veil .shop-art { filter: grayscale(1); opacity: .35; } }
 .shop-card-stock { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: -6px; }
 .shop-card-stock.is-low { color: var(--brand-text); }
 .product-actions button:disabled { opacity: .45; cursor: not-allowed; }

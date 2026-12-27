@@ -6,8 +6,7 @@ import '../legal.css'
 import '../nav'
 import '../account.css'
 import './shop.css'
-import { PAYMENTS_TEST_MODE } from '../../shared/catalogue'
-import { ApiError, api, artwork, clearBag, errorMessage, escapeHtml, formatRupees, priceBag, readBag } from './core'
+import { ApiError, api, artwork, clearBag, errorMessage, escapeHtml, formatRupees, priceBag, readBag, PAYMENTS_TEST_MODE } from './core'
 
 const root = document.getElementById('checkout') as HTMLElement
 const DETAILS_KEY = '25four.details'

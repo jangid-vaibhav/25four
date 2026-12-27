@@ -4,10 +4,10 @@ import '../legal.css'
 import '../nav'
 import '../account.css'
 import './shop.css'
-import { MAX_QTY_PER_LINE, OFFER_LABEL, PAYMENTS_TEST_MODE, SHIPPING, kaman, onOffer, type Edition } from '../../shared/catalogue'
+import { MAX_QTY_PER_LINE, OFFER_LABEL, SHIPPING, kaman, onOffer, type Edition } from '../../shared/catalogue'
 import { createEditionTheme } from '../editionTheme'
-import { renderHelp } from '../help'
-import { addToBag, artwork, escapeHtml, fetchStock, formatRupees, priceBag, priceHtml, type StockStatus } from './core'
+import { renderContact } from '../contact'
+import { PAYMENTS_TEST_MODE, addToBag, artwork, escapeHtml, fetchStock, formatRupees, priceBag, priceHtml, type StockStatus } from './core'
 
 const root = document.getElementById('product') as HTMLElement
 const product = kaman
@@ -33,7 +33,7 @@ function render(): void {
       <p class="product-summary">${escapeHtml(product.summary)}</p>
       <p class="stock-note" aria-live="polite"></p>
 
-      <fieldset class="edition-picker">
+      ${onSale.length > 1 ? `<fieldset class="edition-picker">
         <legend>Edition <span>${escapeHtml(edition.name)}</span></legend>
         <div>${onSale.map((e) => `
           <label class="swatch" style="--ink:${e.color}" title="${escapeHtml(e.name)}">
@@ -41,7 +41,7 @@ function render(): void {
             <span class="visually-hidden">${escapeHtml(e.name)}</span>
           </label>`).join('')}
         </div>
-      </fieldset>
+      </fieldset>` : ''}
 
       <div class="product-qty">
         <label for="qty">Quantity</label>
@@ -54,7 +54,7 @@ function render(): void {
       </div>
       <ul class="product-promises">
         <li>${deliveryNote}</li>
-        <li>Made by hand in Jaipur; ships in 3–5 working days.</li>
+        <li>Made by hand in Jaipur. Lamps ship in batches: we email you when yours is on its way, and you can cancel for a full refund until then.</li>
         <li><a href="/shipping-returns/">Shipping &amp; returns</a> · <a href="/warranty-care/">Warranty</a></li>
       </ul>
 
@@ -152,4 +152,4 @@ function openPanel(added: Edition, inBag: number): void {
 
 render()
 
-renderHelp(document.getElementById('help') as HTMLElement)
+renderContact(document.getElementById('contact') as HTMLElement)

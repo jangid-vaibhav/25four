@@ -35,7 +35,7 @@ export default defineConfig({
         checkout: page('./checkout/index.html'),
         order: page('./order/index.html'),
         admin: page('./admin/index.html'),
-        help: page('./help/index.html'),
+        contact: page('./contact/index.html'),
       },
     },
   },
