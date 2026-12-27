@@ -50,7 +50,7 @@
 .chapter-copy { animation: copy-reveal .65s ease both; }
 .chapter-copy--returning { animation: copy-handoff 360ms ease 140ms both; }
 .chapter-copy h2 { position: absolute; bottom: calc(100% + 24px); left: 0; width: 100%; font-family: var(--serif); font-weight: 300; font-size: 36px; line-height: 1.28; }
-.chapter-copy p { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 600px; margin: 0 auto; }
+.chapter-copy p { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 600px; margin: 0 auto; text-wrap: balance; }
 .chapter-nav { display: flex; justify-content: center; margin: 8px 0 0; }
 .chapter-nav button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
 @keyframes copy-reveal { from { opacity: 0; } to { opacity: 1; } }

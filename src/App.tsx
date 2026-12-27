@@ -96,7 +96,7 @@ const kamanEditions: KamanEdition[] = [
 ]
 
 const chapters = [
-  { label: 'MAKING', title: 'Four identical arches', body: 'Repeated and arranged radially, they make up Kaman’s shade. The lamp is printed in layers of 0.24 mm.' },
+  { label: 'MAKING', title: 'Four identical arches', body: 'Repeated and arranged radially, they make up Kaman’s shade. The lamp is printed in layers of 0.24\u00a0mm.' },
   { label: 'COLOUR', title: null, body: null },
 ]
 
