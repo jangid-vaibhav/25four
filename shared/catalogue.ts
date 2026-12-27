@@ -18,6 +18,8 @@ export interface Edition {
   mrp: number
   /** Shown in the shop. Set false to hide an edition from sale. */
   onSale: boolean
+  /** Planned, not yet for sale. Cannot be bought. (The shop listing that showed these is hidden for now.) */
+  comingSoon?: boolean
 }
 
 export interface Product {
@@ -53,21 +55,16 @@ export const kaman: Product = {
   ],
   editions: [
     { sku: 'KAM-01-BAGRU', id: 'bagru', name: 'Bagru', color: '#02144c', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', price: 1599, mrp: 1999, onSale: true },
-    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', price: 1599, mrp: 1999, onSale: true },
+    { sku: 'KAM-01-PIPAR', id: 'pipar', name: 'Pipar', color: '#376886', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-KOTA', id: 'kota', name: 'Kota', color: '#647991', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-SIKAR', id: 'sikar', name: 'Sikar', color: '#4f725f', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-BARMER', id: 'barmer', name: 'Barmer', color: '#b78b42', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
+    { sku: 'KAM-01-SANGANER', id: 'sanganer', name: 'Sanganer', color: '#b46548', price: 1599, mrp: 1999, onSale: false, comingSoon: true },
   ],
 }
 
 export const products: Product[] = [kaman]
 
-/**
- * True while Razorpay uses test keys: the shop shows a notice that no real
- * money is taken. Set false when the Worker switches to rzp_live_ keys.
- */
-export const PAYMENTS_TEST_MODE = true
 
 /** Label shown next to a price below the MRP. Set '' to hide it. */
 export const OFFER_LABEL = 'Introductory price'

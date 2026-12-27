@@ -3,6 +3,8 @@
 
 import { MAX_QTY_PER_LINE, findSku, formatRupees, onOffer, shippingFor, type Edition, type Product } from '../../shared/catalogue'
 
+/** Staging takes Razorpay test payments: its pages say so. The live shop never shows this. */
+export const PAYMENTS_TEST_MODE = import.meta.env.VITE_SITE_ENV === 'staging'
 export const API = (import.meta.env.VITE_API_ORIGIN as string | undefined) ?? 'https://api.25four.com'
 export { formatRupees }
 

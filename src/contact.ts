@@ -1,41 +1,16 @@
-// The FAQ and "Write to us" form, shown under the Kaman buying page and on
-// /help/. Answers follow the policy pages word for word in substance: change
-// them together. The form posts to the API, which emails support@25four.com
-// with the customer's address as reply-to.
+// The "Write to us" form, shown under the Kaman buying page and on /contact/.
+// It posts to the API, which emails support@25four.com with the customer's
+// address as reply-to.
 import { API, ApiError, api, errorMessage, escapeHtml } from './shop/core'
-
-const FAQ: Array<[string, string]> = [
-  ['Where do you deliver, and how long does it take?',
-    'We deliver across India with Shadowfax. Each Kaman is made by hand in Jaipur and ships in 3–5 working days. Enter your PIN code at checkout to check that we deliver to you. When your order ships, we email you the tracking number.'],
-  ['Do you ship outside India?', "Not yet. We only deliver within India for now."],
-  ['How can I pay?',
-    'Online, through Razorpay: UPI, cards, net banking and wallets. Cash on delivery is not available yet.'],
-  ['Where is my order?',
-    'Your order page shows its progress and tracking, and the link is in your confirmation email. If you sign in with the email you ordered with, your account lists all your orders.'],
-  ['Can I cancel my order?',
-    'Yes, any time until it ships, from your order page. You get a full refund, including the delivery charge.'],
-  ['Can I return it?',
-    'Yes, within 14 days of delivery, if it is unused and in its original packaging. Your first change-of-mind return is free: we book the pickup. Write to us with your order number to start. <a href="/shipping-returns/">Shipping and returns</a> has the details.'],
-  ['What if it arrives damaged?',
-    'Tell us within 48 hours of delivery, with photos of the box, the packaging and the damage. We replace it or refund you, at no cost to you.'],
-  ['What does the warranty cover?',
-    'Manufacturing defects: 12 months for the light and electrical parts and for the printed shade and base, 6 months for the cable and plug. <a href="/warranty-care/">Warranty and care</a> explains what is covered.'],
-  ['How is Kaman made, and how do I look after it?',
-    'Each lamp is 3D printed, finished and checked by hand in Jaipur. It runs on Indian mains (220–240 V AC). Keep it away from heaters, stoves and long hours of strong sun, and dust it with a soft dry cloth.'],
-]
 
 const field = (id: string, label: string, input: string, hint = '') =>
   `<div class="help-field"><label for="${id}">${label}${hint ? ` <span>${hint}</span>` : ''}</label>${input}</div>`
 
-export function renderHelp(root: HTMLElement, { heading = 'h2' } = {}): void {
+export function renderContact(root: HTMLElement, { title = true } = {}): void {
   root.innerHTML = `
-    <div class="help-faq">
-      <${heading} class="help-title">Questions</${heading}>
-      ${FAQ.map(([q, a]) => `<details class="help-item"><summary>${q}</summary><p>${a}</p></details>`).join('')}
-    </div>
-    <div class="help-contact" id="contact">
-      <h2 class="help-title">Write to us</h2>
-      <p class="help-lede">Didn't find your answer? Send us a message and we'll reply by email.</p>
+    <div class="help-contact">
+      ${title ? '<h2 class="help-title">Write to us</h2>' : ''}
+      <p class="help-lede">Questions about Kaman or an order? Send us a message and we'll reply by email.</p>
       <form class="help-form" novalidate>
         ${field('help-name', 'Name', '<input id="help-name" name="name" autocomplete="name" maxlength="80" required>')}
         ${field('help-email', 'Email', '<input id="help-email" name="email" type="email" autocomplete="email" maxlength="254" required>')}
