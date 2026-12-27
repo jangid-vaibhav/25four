@@ -329,7 +329,7 @@ it is made, and one number. Everything else goes in the specifications.
 
 Write as an established product company, not a small studio: short, assured
 sentences with one real detail in each. No jokes or chatty asides, no "small
-studio" framing, no generic product descriptions. Headings name the thing ("Four identical arches"), on one line. No slogans, no metaphors, no mood words standing in
+studio" framing, no generic product descriptions. Headings name the thing ("The shade"), on one line. No slogans, no metaphors, no mood words standing in
 for facts, no em dashes. Say "printed in layers of 0.24 mm", not "made by hand", and leave the city out of product copy. Policy
 pages use the same plain voice, and only describe what the site can really do.
 
