@@ -203,3 +203,9 @@ html { scroll-padding-top: 88px; }
   .help-title { font-size: 26px; }
 }
 .legal-main .help-page { margin: 24px 0 0; }
+.contact-details { display: grid; gap: 20px; margin: 32px 0 0; }
+.contact-details dt { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #6e6e73); }
+.contact-details dd { margin: 4px 0 0; line-height: 1.6; color: var(--heading); }
+.contact-details a { color: #ad4f39; }
+.legal-main h2.contact-form-title { margin-top: 48px; }
+.legal-main .contact-form-title + .help-page { margin-top: 16px; }
