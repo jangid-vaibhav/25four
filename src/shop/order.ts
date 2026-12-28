@@ -116,22 +116,6 @@ function splitGst(gross: number, rate: number): { taxable: number; tax: number }
 }
 const money = (v: number) => `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
-/** Whole rupees in words, Indian style (lakh, crore): 1599 → "One Thousand Five Hundred Ninety Nine". */
-function rupeesInWords(amount: number): string {
-  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen']
-  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
-  const two = (n: number) => (n < 20 ? ones[n] : `${tens[Math.floor(n / 10)]}${n % 10 ? ` ${ones[n % 10]}` : ''}`)
-  const three = (n: number) => [n >= 100 ? `${ones[Math.floor(n / 100)]} Hundred` : '', two(n % 100)].filter(Boolean).join(' ')
-  let n = Math.round(amount)
-  if (n === 0) return 'Zero'
-  const parts: string[] = []
-  for (const [size, name] of [[10_000_000, 'Crore'], [100_000, 'Lakh'], [1000, 'Thousand']] as const) {
-    if (n >= size) { parts.push(`${two(Math.floor(n / size)) || three(Math.floor(n / size))} ${name}`); n %= size }
-  }
-  if (n) parts.push(three(n))
-  return parts.join(' ')
-}
-
 // The site's wordmark (studio mark + 25.four), inline so it always prints.
 const WORDMARK = '<div class="inv-wordmark" aria-label="25.four"><svg viewBox="0 0 85.64 25.1" aria-hidden="true"><path d="M16.81 0H45.72L28.9 25.1H0Z"/><path d="M56.74 0H85.64L68.83 25.1H39.92Z"/></svg><span>25.<b>four</b></span></div>'
 
@@ -140,72 +124,56 @@ function showInvoice(o: Order): void {
   const taxInvoice = Boolean(SELLER.gstin)
   const intraState = o.customer.state === SELLER.state
   const rate = kaman.gstRate
-  const lines = o.items.map((i) => ({ label: `${i.product} table lamp, ${i.edition} edition`, hsn: kaman.hsn, qty: i.qty, rate: i.price, amount: i.price * i.qty }))
-  if (o.shipping) lines.push({ label: 'Delivery', hsn: '9965', qty: 1, rate: o.shipping, amount: o.shipping })
+  const lines = o.items.map((i) => ({ name: `${i.product} table lamp`, detail: `${i.edition} edition · HSN ${kaman.hsn}`, qty: i.qty, price: i.price, amount: i.price * i.qty }))
+  if (o.shipping) lines.push({ name: 'Delivery', detail: 'SAC 9965', qty: 1, price: o.shipping, amount: o.shipping })
   const { taxable, tax } = splitGst(o.total, rate)
-  const num = (v: number) => money(v).slice(1)
-  const field = (label: string, value: string) => `<div><div class="inv-label">${label}</div><div class="inv-value">${value}</div></div>`
   const sum = (label: string, value: string) => `<div class="inv-sum"><span>${label}</span><span>${value}</span></div>`
   const c = o.customer
   const paidOn = o.paidAt ? formatDate(o.paidAt) : ''
   holder.innerHTML = `
     <article class="inv" aria-label="Invoice">
-      <div class="inv-head">${WORDMARK}<div class="inv-title">${taxInvoice ? 'Tax invoice' : 'Invoice'}</div></div>
-      <div class="inv-meta">
-        ${field('Invoice number', escapeHtml(o.invoiceNo ?? ''))}
-        ${field('Date', paidOn)}
-        ${field('Order number', escapeHtml(o.number))}
-        ${field('Amount paid', money(o.total))}
+      <div class="inv-head">
+        ${WORDMARK}
+        <div class="inv-id"><div class="inv-title">${taxInvoice ? 'Tax invoice' : 'Invoice'}</div><div class="inv-number">${escapeHtml(o.invoiceNo ?? '')}</div></div>
       </div>
       <div class="inv-parties">
         <div>
-          <div class="inv-label">Billed to</div>
-          <div class="inv-name">${escapeHtml(c.name)}</div>
-          <div class="inv-soft">${[c.line1, c.line2, c.landmark && `Near ${c.landmark}`, `${c.city}, ${c.state} ${c.pin}`].filter(Boolean).map((l) => escapeHtml(l as string)).join('<br>')}</div>
-          <div class="inv-plain">+91 ${escapeHtml(c.phone)}<br>${escapeHtml(c.email)}${c.gstin ? `<br>GSTIN ${escapeHtml(c.gstin)}` : ''}</div>
-          <div class="inv-label inv-gap">Place of supply</div>
-          <div class="inv-value">${escapeHtml(c.state)}</div>
+          <div class="inv-label">From</div>
+          <div class="inv-name">${escapeHtml(SELLER.name)}</div>
+          <div class="inv-soft">${escapeHtml(SELLER.email)}<br>${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.phone)}<br>25four.com${taxInvoice ? `<br>GSTIN ${escapeHtml(SELLER.gstin)}` : ''}</div>
         </div>
         <div>
-          <div class="inv-label">Sold by</div>
-          <div class="inv-name">${escapeHtml(SELLER.name)}</div>
-          <div class="inv-soft">${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.phone)}&nbsp;&nbsp; ${escapeHtml(SELLER.email)}</div>
-          ${taxInvoice ? `<div class="inv-plain">GSTIN ${escapeHtml(SELLER.gstin)}</div>` : ''}
+          <div class="inv-label">Bill to</div>
+          <div class="inv-name">${escapeHtml(c.name)}</div>
+          <div class="inv-soft">${escapeHtml(c.email)}<br>${[[c.line1, c.line2].filter(Boolean).join(', '), c.landmark && `Near ${c.landmark}`, `${c.city}, ${c.state} ${c.pin}`].filter(Boolean).map((l) => escapeHtml(l as string)).join('<br>')}<br>+91 ${escapeHtml(c.phone)}${c.gstin ? `<br>GSTIN ${escapeHtml(c.gstin)}` : ''}</div>
+        </div>
+        <div class="inv-dates">
+          <div class="inv-label">Invoice date</div><div class="inv-date">${paidOn}</div>
+          <div class="inv-label">Order number</div><div class="inv-date">${escapeHtml(o.number)}</div>
+          ${taxInvoice ? `<div class="inv-label">Place of supply</div><div class="inv-date">${escapeHtml(c.state)}</div>` : ''}
         </div>
       </div>
       <table class="inv-lines">
-        <thead><tr><th>Description</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Amount (₹)</th></tr></thead>
-        <tbody>${lines.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td>${l.hsn}</td><td>${l.qty}</td><td>${num(l.rate)}</td><td>${num(l.amount)}</td></tr>`).join('')}</tbody>
+        <thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+        <tbody>${lines.map((l) => `<tr><td>${escapeHtml(l.name)}<span>${escapeHtml(l.detail)}</span></td><td>${l.qty}</td><td>${money(l.price)}</td><td>${money(l.amount)}</td></tr>`).join('')}</tbody>
       </table>
       <div class="inv-sums">
-        <div>
-          <div class="inv-label">Amount in words</div>
-          <div class="inv-value">Rupees ${rupeesInWords(o.total)} Only</div>
-          <div class="inv-label inv-gap">Payment</div>
-          <div class="inv-value">Paid online through Razorpay on ${paidOn}</div>
-          <div class="inv-soft">Payment ID ${escapeHtml(o.paymentId ?? '')}</div>
-        </div>
-        <div>
-          ${sum('Subtotal', num(o.subtotal))}
-          ${sum('Delivery', o.shipping ? num(o.shipping) : 'Free')}
-          ${taxInvoice ? sum('Taxable value', num(taxable)) + (intraState ? sum(`CGST ${rate / 2}%`, num(tax / 2)) + sum(`SGST ${rate / 2}%`, num(tax / 2)) : sum(`IGST ${rate}%`, num(tax))) : ''}
-          <div class="inv-total"><span>Total</span><span>${money(o.total)}</span></div>
-        </div>
+        ${sum('Subtotal', money(o.subtotal))}
+        ${sum('Delivery', o.shipping ? money(o.shipping) : 'Free')}
+        ${taxInvoice ? sum('Taxable value', money(taxable)) + (intraState ? sum(`CGST ${rate / 2}%`, money(tax / 2)) + sum(`SGST ${rate / 2}%`, money(tax / 2)) : sum(`IGST ${rate}%`, money(tax))) : ''}
+        <div class="inv-total"><span>Total</span><span>${money(o.total)}</span></div>
       </div>
-      <div class="inv-foot">
-        <div>
-          <div class="inv-label">Notes</div>
-          <div class="inv-small">${taxInvoice ? 'GST is shown separately above.' : 'Supplier not registered under GST.<br>Prices include all applicable taxes.'}<br>Returns and warranty: 25four.com/shipping-returns</div>
-        </div>
-        <div class="inv-sign">
-          <div class="inv-label">For 25.four</div>
-          <div class="inv-seal"><img src="/invoice-signature.png" alt="" onerror="this.remove()"></div>
-          <div class="inv-signatory">Authorised signatory</div>
-        </div>
+      <div class="inv-block">
+        <div class="inv-label">Payment details</div>
+        <div class="inv-soft">Paid in full on ${paidOn}<br>Method: Online, through Razorpay<br>Payment ID: ${escapeHtml(o.paymentId ?? '')}</div>
       </div>
-      <div class="inv-end">
-        <span>Thank you for shopping with 25.four.</span>
-        <span>25four.com · support@25four.com · ${escapeHtml(SELLER.phone)}</span>
+      <div class="inv-block">
+        <div class="inv-label">Notes</div>
+        <div class="inv-soft">${taxInvoice ? '' : 'Supplier not registered under GST. Prices include all applicable taxes.<br>'}Returns and warranty: 25four.com/shipping-returns<br>Thank you for shopping with 25.four.</div>
+      </div>
+      <div class="inv-sign">
+        <div class="inv-seal"><img src="/invoice-signature.png" alt="" onerror="this.remove()"></div>
+        <div class="inv-signatory">Authorised signatory, 25.four</div>
       </div>
     </article>
     <p class="invoice-print"><button type="button" class="btn-primary btn-inline" id="print-invoice">Print or save as PDF</button></p>`
