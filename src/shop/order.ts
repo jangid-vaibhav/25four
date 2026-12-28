@@ -116,37 +116,93 @@ function splitGst(gross: number, rate: number): { taxable: number; tax: number }
 }
 const money = (v: number) => `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
+/** Whole rupees in words, Indian style (lakh, crore): 1599 → "One Thousand Five Hundred Ninety Nine". */
+function rupeesInWords(amount: number): string {
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen']
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+  const two = (n: number) => (n < 20 ? ones[n] : `${tens[Math.floor(n / 10)]}${n % 10 ? ` ${ones[n % 10]}` : ''}`)
+  const three = (n: number) => [n >= 100 ? `${ones[Math.floor(n / 100)]} Hundred` : '', two(n % 100)].filter(Boolean).join(' ')
+  let n = Math.round(amount)
+  if (n === 0) return 'Zero'
+  const parts: string[] = []
+  for (const [size, name] of [[10_000_000, 'Crore'], [100_000, 'Lakh'], [1000, 'Thousand']] as const) {
+    if (n >= size) { parts.push(`${two(Math.floor(n / size)) || three(Math.floor(n / size))} ${name}`); n %= size }
+  }
+  if (n) parts.push(three(n))
+  return parts.join(' ')
+}
+
+// The studio mark, inline so it always prints.
+const MARK = '<svg class="inv-mark" viewBox="0 0 85.64 25.1" aria-hidden="true"><path d="M16.81 0H45.72L28.9 25.1H0Z"/><path d="M56.74 0H85.64L68.83 25.1H39.92Z"/></svg>'
+
 function showInvoice(o: Order): void {
   const holder = root.querySelector('#invoice') as HTMLElement
   const taxInvoice = Boolean(SELLER.gstin)
   const intraState = o.customer.state === SELLER.state
   const rate = kaman.gstRate
-  const rows = o.items.map((i) => {
-    const gross = i.price * i.qty
-    const { taxable, tax } = splitGst(gross, rate)
-    return { ...i, gross, taxable, tax }
-  })
-  if (o.shipping) rows.push({ sku: 'SHIP', product: 'Delivery', edition: '', qty: 1, price: o.shipping, gross: o.shipping, ...splitGst(o.shipping, rate) })
-  const totalTax = rows.reduce((s, r) => s + r.tax, 0)
+  const lines = o.items.map((i) => ({ label: `${i.product} table lamp, ${i.edition} edition`, hsn: kaman.hsn, qty: i.qty, rate: i.price, amount: i.price * i.qty }))
+  if (o.shipping) lines.push({ label: 'Delivery', hsn: '9965', qty: 1, rate: o.shipping, amount: o.shipping })
+  const { taxable, tax } = splitGst(o.total, rate)
+  const meta = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`
+  const sum = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`
+  const c = o.customer
   holder.innerHTML = `
-    <article class="invoice" aria-label="Invoice">
-      <header>
-        <div><p class="invoice-brand">25.<b>four</b></p><p>${escapeHtml(SELLER.legalName)}<br>${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.email)}${taxInvoice ? `<br>GSTIN ${escapeHtml(SELLER.gstin)}` : ''}</p></div>
-        <div class="invoice-meta"><h2>${taxInvoice ? 'Tax invoice' : 'Invoice'}</h2>
-          <p>Invoice ${escapeHtml(o.invoiceNo ?? '')}<br>Date ${o.paidAt ? formatDate(o.paidAt) : ''}<br>Order ${escapeHtml(o.number)}</p></div>
+    <article class="inv" aria-label="Invoice">
+      <header class="inv-head">
+        <div class="inv-brand">${MARK}<div><p class="inv-logo">25.<b>four</b></p><p class="inv-tag">Design studio, Jaipur</p></div></div>
+        <div class="inv-title"><h2>${taxInvoice ? 'Tax invoice' : 'Invoice'}</h2>${taxInvoice ? '' : '<p>Supplier not registered under GST</p>'}</div>
       </header>
-      <div class="invoice-parties">
-        <div><h3>Billed and shipped to</h3><p>${address(o.customer)}${o.customer.gstin ? `<br>GSTIN ${escapeHtml(o.customer.gstin)}` : ''}</p></div>
-        <div><h3>Place of supply</h3><p>${escapeHtml(o.customer.state)}</p></div>
+      <dl class="inv-meta">
+        ${meta('Invoice number', escapeHtml(o.invoiceNo ?? ''))}
+        ${meta('Date', o.paidAt ? formatDate(o.paidAt) : '')}
+        ${meta('Order number', escapeHtml(o.number))}
+        ${meta('Amount paid', money(o.total))}
+      </dl>
+      <div class="inv-parties">
+        <div>
+          <h3>Billed to</h3>
+          <p class="inv-name">${escapeHtml(c.name)}</p>
+          <p class="inv-soft">${[c.line1, c.line2, c.landmark && `Near ${c.landmark}`, `${c.city}, ${c.state} ${c.pin}`].filter(Boolean).map((l) => escapeHtml(l as string)).join('<br>')}</p>
+          <p>+91 ${escapeHtml(c.phone)}<br>${escapeHtml(c.email)}${c.gstin ? `<br>GSTIN ${escapeHtml(c.gstin)}` : ''}</p>
+          <h3 class="inv-gap">Place of supply</h3>
+          <p>${escapeHtml(c.state)}</p>
+        </div>
+        <div>
+          <h3>From</h3>
+          <p class="inv-name">${escapeHtml(SELLER.name)}</p>
+          <p class="inv-soft">${escapeHtml(SELLER.legalName)}, proprietor<br>${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.phone)} &nbsp; ${escapeHtml(SELLER.email)}</p>
+          ${taxInvoice ? `<p>GSTIN ${escapeHtml(SELLER.gstin)}</p>` : ''}
+        </div>
       </div>
-      <table>
-        <thead><tr><th>Item</th><th>HSN</th><th>Qty</th>${taxInvoice ? '<th>Taxable value</th><th>GST</th>' : ''}<th>Amount</th></tr></thead>
-        <tbody>${rows.map((r) => `<tr><td>${escapeHtml(r.product)}${r.edition ? ` · ${escapeHtml(r.edition)}` : ''}</td><td>${r.sku === 'SHIP' ? '9965' : kaman.hsn}</td><td>${r.qty}</td>${taxInvoice ? `<td>${money(r.taxable)}</td><td>${money(r.tax)}<br><small>${intraState ? `CGST ${rate / 2}% + SGST ${rate / 2}%` : `IGST ${rate}%`}</small></td>` : ''}<td>${money(r.gross)}</td></tr>`).join('')}</tbody>
-        <tfoot><tr><td colspan="${taxInvoice ? 5 : 3}">Total${taxInvoice ? ` (includes GST ${money(totalTax)})` : ''}</td><td>${money(o.total)}</td></tr></tfoot>
+      <table class="inv-lines">
+        <thead><tr><th>Description</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Amount (₹)</th></tr></thead>
+        <tbody>${lines.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td>${l.hsn}</td><td>${l.qty}</td><td>${money(l.rate).slice(1)}</td><td>${money(l.amount).slice(1)}</td></tr>`).join('')}</tbody>
       </table>
-      <p class="invoice-note">Paid online through Razorpay (payment ${escapeHtml(o.paymentId ?? '')}).${taxInvoice ? '' : ' Prices include all applicable taxes.'}</p>
-      <p class="invoice-print"><button type="button" class="btn-primary btn-inline" id="print-invoice">Print or save as PDF</button></p>
-    </article>`
+      <div class="inv-sums">
+        <div class="inv-words"><h3>Amount in words</h3><p>Rupees ${rupeesInWords(o.total)} Only</p></div>
+        <dl>
+          ${sum('Subtotal', money(o.subtotal).slice(1))}
+          ${sum('Delivery', o.shipping ? money(o.shipping).slice(1) : 'Free')}
+          ${taxInvoice ? sum('Taxable value', money(taxable).slice(1)) + (intraState ? sum(`CGST ${rate / 2}%`, money(tax / 2).slice(1)) + sum(`SGST ${rate / 2}%`, money(tax / 2).slice(1)) : sum(`IGST ${rate}%`, money(tax).slice(1))) : ''}
+          <div class="inv-total"><dt>Total</dt><dd>${money(o.total)}</dd></div>
+        </dl>
+      </div>
+      <section class="inv-paid">
+        <h3>Payment</h3>
+        <dl>
+          ${sum('Status', 'Paid in full')}
+          ${sum('Paid on', o.paidAt ? formatDate(o.paidAt) : '')}
+          ${sum('Method', 'Online, through Razorpay')}
+          ${sum('Payment ID', escapeHtml(o.paymentId ?? ''))}
+        </dl>
+      </section>
+      <footer class="inv-foot">
+        <div class="inv-terms"><h3>Terms</h3><p>${taxInvoice ? 'GST is shown separately above.' : 'Prices include all applicable taxes.'}<br>Returns and warranty: 25four.com/shipping-returns and 25four.com/warranty-care.</p></div>
+        <div class="inv-sign"><p>For 25.four</p><img src="/invoice-signature.png" alt="" onerror="this.remove()"><p class="inv-role">Proprietor</p><p class="inv-signatory">Authorised signatory</p></div>
+      </footer>
+      <p class="inv-note">Computer-generated invoice. Questions? support@25four.com · ${escapeHtml(SELLER.phone)}</p>
+    </article>
+    <p class="invoice-print"><button type="button" class="btn-primary btn-inline" id="print-invoice">Print or save as PDF</button></p>`
   holder.querySelector('#print-invoice')?.addEventListener('click', () => window.print())
   holder.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }

@@ -7,5 +7,6 @@ export const SELLER = {
   state: 'Rajasthan',
   stateCode: '08',
   email: 'support@25four.com',
+  phone: '+91 70737 90068',
   gstin: '',
 }
