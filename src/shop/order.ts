@@ -167,9 +167,9 @@ function showInvoice(o: Order): void {
           <div class="inv-value">${escapeHtml(c.state)}</div>
         </div>
         <div>
-          <div class="inv-label">From</div>
+          <div class="inv-label">Sold by</div>
           <div class="inv-name">${escapeHtml(SELLER.name)}</div>
-          <div class="inv-soft">${escapeHtml(SELLER.legalName)}, proprietor<br>${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.phone)}&nbsp;&nbsp; ${escapeHtml(SELLER.email)}</div>
+          <div class="inv-soft">${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.phone)}&nbsp;&nbsp; ${escapeHtml(SELLER.email)}</div>
           ${taxInvoice ? `<div class="inv-plain">GSTIN ${escapeHtml(SELLER.gstin)}</div>` : ''}
         </div>
       </div>
@@ -194,16 +194,19 @@ function showInvoice(o: Order): void {
       </div>
       <div class="inv-foot">
         <div>
-          <div class="inv-label">Terms</div>
-          <div class="inv-small">${taxInvoice ? 'GST is shown separately above.' : 'Supplier not registered under GST. Prices include all applicable taxes.'}<br>Returns and warranty: 25four.com/shipping-returns and 25four.com/warranty-care.</div>
+          <div class="inv-label">Notes</div>
+          <div class="inv-small">${taxInvoice ? 'GST is shown separately above.' : 'Supplier not registered under GST.<br>Prices include all applicable taxes.'}<br>Returns and warranty: 25four.com/shipping-returns</div>
         </div>
         <div class="inv-sign">
-          <div class="inv-value">For 25.four</div>
+          <div class="inv-label">For 25.four</div>
           <div class="inv-seal"><img src="/invoice-signature.png" alt="" onerror="this.remove()"></div>
           <div class="inv-signatory">Authorised signatory</div>
         </div>
       </div>
-      <div class="inv-note">Computer-generated invoice. Questions? support@25four.com · ${escapeHtml(SELLER.phone)}</div>
+      <div class="inv-end">
+        <span>Thank you for shopping with 25.four.</span>
+        <span>25four.com · support@25four.com · ${escapeHtml(SELLER.phone)}</span>
+      </div>
     </article>
     <p class="invoice-print"><button type="button" class="btn-primary btn-inline" id="print-invoice">Print or save as PDF</button></p>`
   holder.querySelector('#print-invoice')?.addEventListener('click', () => window.print())

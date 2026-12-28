@@ -233,7 +233,7 @@ body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 960px); }
 .inv-wordmark span { font-size: 24px; font-weight: 300; line-height: 1; }
 .inv-wordmark b { font-weight: 700; }
 .inv-title { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.2; }
-.inv-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.inv-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
 .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 22px 0 0; }
 .inv-name { margin-top: 4px; font-weight: 700; }
 .inv-parties .inv-soft, .inv-parties .inv-plain { margin-top: 2px; line-height: 1.6; }
@@ -245,33 +245,36 @@ body:has(.shop-wide) .legal-footer { width: min(100% - 48px, 960px); }
 .legal-main .inv-lines td { display: table-cell; width: auto; min-width: 0; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--heading); text-align: right; padding: 11px 0 11px 12px; border-bottom: 1px solid var(--line); }
 .legal-main .inv-lines th:first-child, .legal-main .inv-lines td:first-child { text-align: left; padding-left: 0; width: 46%; }
 .legal-main .inv-lines td:nth-child(2) { color: var(--muted); }
-.inv-sums { display: grid; grid-template-columns: 1fr 290px; gap: 40px; padding-top: 22px; }
+.inv-sums { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 22px; }
 .inv-sum { display: flex; justify-content: space-between; color: var(--muted); line-height: 2.05; }
 .inv-sum span:last-child { color: var(--heading); }
 .inv-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; }
 .inv-total span:first-child { font-size: 16px; }
 .inv-total span:last-child { font-size: 22px; }
-.inv-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 72px; }
-.inv-foot > div:first-child { align-self: flex-start; margin-top: 4px; }
-.inv-sign { min-width: 210px; text-align: center; }
-.inv-seal { height: 76px; display: grid; place-items: center; }
-.inv-seal img { max-width: 180px; max-height: 76px; }
+/* One two-column grid (32px gap) for the facts, parties, totals and notes
+   rows, so Order number, Sold by, Subtotal and the signatory start on the
+   same vertical line; tops aligned. */
+.inv-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; margin-top: 64px; }
+.inv-sign { text-align: left; }
+.inv-seal { height: 72px; display: flex; align-items: center; }
+.inv-seal img { max-width: 180px; max-height: 72px; }
 .inv-signatory { padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-.inv-note { margin-top: 72px; font-size: 11px; color: var(--muted); }
+.inv-end { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
 .invoice-print { margin-top: 24px !important; }
 @media (max-width: 650px) {
   .inv { padding: 28px 20px; }
   .inv-head { flex-wrap: wrap; }
-  .inv-meta { grid-template-columns: 1fr 1fr; }
+  .inv-meta { grid-template-columns: 1fr 1fr; gap: 16px 32px; }
   .inv-parties, .inv-sums { grid-template-columns: 1fr; gap: 22px; }
   .legal-main .inv-lines { margin-top: 40px; }
-  .inv-foot { flex-direction: column; align-items: stretch; margin-top: 48px; }
-  .inv-note { margin-top: 40px; }
+  .inv-foot { grid-template-columns: 1fr; gap: 28px; margin-top: 48px; }
+  .inv-end { margin-top: 40px; flex-direction: column; gap: 4px; }
   .legal-main .inv-lines th:nth-child(2), .legal-main .inv-lines td:nth-child(2), .legal-main .inv-lines th:nth-child(4), .legal-main .inv-lines td:nth-child(4) { display: none; }
 }
 @media print {
   @page { size: A4; margin: 0; }
   html, body, .legal-main, #order, #invoice { margin: 0 !important; padding: 0 !important; width: auto !important; max-width: none !important; }
   .inv { margin: 0; border: 0; border-radius: 0; padding: 15mm 17mm 12mm; min-height: 296mm; box-sizing: border-box; display: flex; flex-direction: column; }
-  .inv-note { margin-top: auto; padding-top: 24px; }
+  .inv-end { margin-top: auto; }
+  .inv-foot { margin-bottom: 48px; }
 }
