@@ -132,8 +132,8 @@ function rupeesInWords(amount: number): string {
   return parts.join(' ')
 }
 
-// The studio mark, inline so it always prints.
-const MARK = '<svg class="inv-mark" viewBox="0 0 85.64 25.1" aria-hidden="true"><path d="M16.81 0H45.72L28.9 25.1H0Z"/><path d="M56.74 0H85.64L68.83 25.1H39.92Z"/></svg>'
+// The site's wordmark (studio mark + 25.four), inline so it always prints.
+const WORDMARK = '<div class="inv-wordmark" aria-label="25.four"><svg viewBox="0 0 85.64 25.1" aria-hidden="true"><path d="M16.81 0H45.72L28.9 25.1H0Z"/><path d="M56.74 0H85.64L68.83 25.1H39.92Z"/></svg><span>25.<b>four</b></span></div>'
 
 function showInvoice(o: Order): void {
   const holder = root.querySelector('#invoice') as HTMLElement
@@ -143,64 +143,67 @@ function showInvoice(o: Order): void {
   const lines = o.items.map((i) => ({ label: `${i.product} table lamp, ${i.edition} edition`, hsn: kaman.hsn, qty: i.qty, rate: i.price, amount: i.price * i.qty }))
   if (o.shipping) lines.push({ label: 'Delivery', hsn: '9965', qty: 1, rate: o.shipping, amount: o.shipping })
   const { taxable, tax } = splitGst(o.total, rate)
-  const meta = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`
-  const sum = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`
+  const num = (v: number) => money(v).slice(1)
+  const field = (label: string, value: string) => `<div><div class="inv-label">${label}</div><div class="inv-value">${value}</div></div>`
+  const sum = (label: string, value: string) => `<div class="inv-sum"><span>${label}</span><span>${value}</span></div>`
   const c = o.customer
+  const paidOn = o.paidAt ? formatDate(o.paidAt) : ''
   holder.innerHTML = `
     <article class="inv" aria-label="Invoice">
-      <header class="inv-head">
-        <div class="inv-brand">${MARK}<div><p class="inv-logo">25.<b>four</b></p><p class="inv-tag">Design studio, Jaipur</p></div></div>
-        <div class="inv-title"><h2>${taxInvoice ? 'Tax invoice' : 'Invoice'}</h2>${taxInvoice ? '' : '<p>Supplier not registered under GST</p>'}</div>
-      </header>
-      <dl class="inv-meta">
-        ${meta('Invoice number', escapeHtml(o.invoiceNo ?? ''))}
-        ${meta('Date', o.paidAt ? formatDate(o.paidAt) : '')}
-        ${meta('Order number', escapeHtml(o.number))}
-        ${meta('Amount paid', money(o.total))}
-      </dl>
+      <div class="inv-head">${WORDMARK}<div class="inv-title">${taxInvoice ? 'Tax invoice' : 'Invoice'}</div></div>
+      <div class="inv-meta">
+        ${field('Invoice number', escapeHtml(o.invoiceNo ?? ''))}
+        ${field('Date', paidOn)}
+        ${field('Order number', escapeHtml(o.number))}
+        ${field('Amount paid', money(o.total))}
+      </div>
       <div class="inv-parties">
         <div>
-          <h3>Billed to</h3>
-          <p class="inv-name">${escapeHtml(c.name)}</p>
-          <p class="inv-soft">${[c.line1, c.line2, c.landmark && `Near ${c.landmark}`, `${c.city}, ${c.state} ${c.pin}`].filter(Boolean).map((l) => escapeHtml(l as string)).join('<br>')}</p>
-          <p>+91 ${escapeHtml(c.phone)}<br>${escapeHtml(c.email)}${c.gstin ? `<br>GSTIN ${escapeHtml(c.gstin)}` : ''}</p>
-          <h3 class="inv-gap">Place of supply</h3>
-          <p>${escapeHtml(c.state)}</p>
+          <div class="inv-label">Billed to</div>
+          <div class="inv-name">${escapeHtml(c.name)}</div>
+          <div class="inv-soft">${[c.line1, c.line2, c.landmark && `Near ${c.landmark}`, `${c.city}, ${c.state} ${c.pin}`].filter(Boolean).map((l) => escapeHtml(l as string)).join('<br>')}</div>
+          <div class="inv-plain">+91 ${escapeHtml(c.phone)}<br>${escapeHtml(c.email)}${c.gstin ? `<br>GSTIN ${escapeHtml(c.gstin)}` : ''}</div>
+          <div class="inv-label inv-gap">Place of supply</div>
+          <div class="inv-value">${escapeHtml(c.state)}</div>
         </div>
         <div>
-          <h3>From</h3>
-          <p class="inv-name">${escapeHtml(SELLER.name)}</p>
-          <p class="inv-soft">${escapeHtml(SELLER.legalName)}, proprietor<br>${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.phone)} &nbsp; ${escapeHtml(SELLER.email)}</p>
-          ${taxInvoice ? `<p>GSTIN ${escapeHtml(SELLER.gstin)}</p>` : ''}
+          <div class="inv-label">From</div>
+          <div class="inv-name">${escapeHtml(SELLER.name)}</div>
+          <div class="inv-soft">${escapeHtml(SELLER.legalName)}, proprietor<br>${SELLER.address.map(escapeHtml).join('<br>')}<br>${escapeHtml(SELLER.phone)}&nbsp;&nbsp; ${escapeHtml(SELLER.email)}</div>
+          ${taxInvoice ? `<div class="inv-plain">GSTIN ${escapeHtml(SELLER.gstin)}</div>` : ''}
         </div>
       </div>
       <table class="inv-lines">
         <thead><tr><th>Description</th><th>HSN</th><th>Qty</th><th>Rate</th><th>Amount (₹)</th></tr></thead>
-        <tbody>${lines.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td>${l.hsn}</td><td>${l.qty}</td><td>${money(l.rate).slice(1)}</td><td>${money(l.amount).slice(1)}</td></tr>`).join('')}</tbody>
+        <tbody>${lines.map((l) => `<tr><td>${escapeHtml(l.label)}</td><td>${l.hsn}</td><td>${l.qty}</td><td>${num(l.rate)}</td><td>${num(l.amount)}</td></tr>`).join('')}</tbody>
       </table>
       <div class="inv-sums">
-        <div class="inv-words"><h3>Amount in words</h3><p>Rupees ${rupeesInWords(o.total)} Only</p></div>
-        <dl>
-          ${sum('Subtotal', money(o.subtotal).slice(1))}
-          ${sum('Delivery', o.shipping ? money(o.shipping).slice(1) : 'Free')}
-          ${taxInvoice ? sum('Taxable value', money(taxable).slice(1)) + (intraState ? sum(`CGST ${rate / 2}%`, money(tax / 2).slice(1)) + sum(`SGST ${rate / 2}%`, money(tax / 2).slice(1)) : sum(`IGST ${rate}%`, money(tax).slice(1))) : ''}
-          <div class="inv-total"><dt>Total</dt><dd>${money(o.total)}</dd></div>
-        </dl>
+        <div>
+          <div class="inv-label">Amount in words</div>
+          <div class="inv-value">Rupees ${rupeesInWords(o.total)} Only</div>
+          <div class="inv-label inv-gap">Payment</div>
+          <div class="inv-value">Paid online through Razorpay on ${paidOn}</div>
+          <div class="inv-soft">Payment ID ${escapeHtml(o.paymentId ?? '')}</div>
+        </div>
+        <div>
+          ${sum('Subtotal', num(o.subtotal))}
+          ${sum('Delivery', o.shipping ? num(o.shipping) : 'Free')}
+          ${taxInvoice ? sum('Taxable value', num(taxable)) + (intraState ? sum(`CGST ${rate / 2}%`, num(tax / 2)) + sum(`SGST ${rate / 2}%`, num(tax / 2)) : sum(`IGST ${rate}%`, num(tax))) : ''}
+          <div class="inv-total"><span>Total</span><span>${money(o.total)}</span></div>
+        </div>
       </div>
-      <section class="inv-paid">
-        <h3>Payment</h3>
-        <dl>
-          ${sum('Status', 'Paid in full')}
-          ${sum('Paid on', o.paidAt ? formatDate(o.paidAt) : '')}
-          ${sum('Method', 'Online, through Razorpay')}
-          ${sum('Payment ID', escapeHtml(o.paymentId ?? ''))}
-        </dl>
-      </section>
-      <footer class="inv-foot">
-        <div class="inv-terms"><h3>Terms</h3><p>${taxInvoice ? 'GST is shown separately above.' : 'Prices include all applicable taxes.'}<br>Returns and warranty: 25four.com/shipping-returns and 25four.com/warranty-care.</p></div>
-        <div class="inv-sign"><p>For 25.four</p><img src="/invoice-signature.png" alt="" onerror="this.remove()"><p class="inv-role">Proprietor</p><p class="inv-signatory">Authorised signatory</p></div>
-      </footer>
-      <p class="inv-note">Computer-generated invoice. Questions? support@25four.com · ${escapeHtml(SELLER.phone)}</p>
+      <div class="inv-foot">
+        <div>
+          <div class="inv-label">Terms</div>
+          <div class="inv-small">${taxInvoice ? 'GST is shown separately above.' : 'Supplier not registered under GST. Prices include all applicable taxes.'}<br>Returns and warranty: 25four.com/shipping-returns and 25four.com/warranty-care.</div>
+        </div>
+        <div class="inv-sign">
+          <div class="inv-value">For 25.four</div>
+          <div class="inv-seal"><img src="/invoice-signature.png" alt="" onerror="this.remove()"></div>
+          <div class="inv-signatory">Authorised signatory</div>
+        </div>
+      </div>
+      <div class="inv-note">Computer-generated invoice. Questions? support@25four.com · ${escapeHtml(SELLER.phone)}</div>
     </article>
     <p class="invoice-print"><button type="button" class="btn-primary btn-inline" id="print-invoice">Print or save as PDF</button></p>`
   holder.querySelector('#print-invoice')?.addEventListener('click', () => window.print())
