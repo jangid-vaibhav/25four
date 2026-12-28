@@ -22,7 +22,7 @@
   "triggers": { "crons": ["17 3,9,15,21 * * *"] },
   "vars": {
     "ADMIN_EMAILS": "25four.studio@gmail.com",
-    "RAZORPAY_KEY_ID": "rzp_test_UCN4RzfO0pL5kh",
+    "RAZORPAY_KEY_ID": "rzp_live_UHaAa7LQIPKcMs",
     // The inventory sheet ("25.four inventory"). Stock is tracked once the
     // GOOGLE_SA_JSON secret is also set.
     "INVENTORY_SHEET_ID": "1WwP2A_MY4mRWCkaT_CCx_6NuOyAwbEJ2yyQdc_-PN7k",
@@ -42,7 +42,7 @@
   //   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (Razorpay Dashboard > Account & Settings > API Keys / Webhooks),
   //   SHADOWFAX_TOKEN (Shadowfax 360 > Settings > API Integration), SHADOWFAX_WEBHOOK_TOKEN (the token
   //   entered with the webhook URL in Shadowfax 360; Shadowfax sends it in the Authorization header).
-  // RAZORPAY_KEY_ID above is the public key ID (rzp_test_… now, rzp_live_… at launch).
+  // RAZORPAY_KEY_ID above is the public key ID: live (rzp_live_…) here, test (rzp_test_…) on staging below.
   // ADMIN_EMAILS above lists the emails (comma-separated) that may open 25four.com/admin/.
   "observability": { "enabled": true },
 
